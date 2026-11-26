@@ -1,0 +1,37 @@
+﻿import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+// Synthetic fixtures only. fetch is always replaced; this test cannot reach the network.
+const fixture=(quantity=1)=>({items:quantity?[{key:'item-key',id:11,quantity,name:'Synthetic product',sku:'TEST',description:'',short_description:'',images:[],prices:{price:'100000',regular_price:'100000',currency_minor_unit:2},quantity_limits:{maximum:3},totals:{line_subtotal:'100000',line_total:'90000',currency_minor_unit:2}}]:[],items_count:quantity,totals:{currency_code:'LKR',currency_minor_unit:2,total_items:'100000',total_discount:'10000',total_shipping:'5000',total_tax:'1000',total_fees:'2000',total_price:'98000'}});
+const response=(data=fixture(),status=200,token='token-1')=>({ok:status<400,status,headers:{get:name=>name==='Cart-Token'?token:null},json:async()=>data});
+const storage=new Map();
+function load(enabled=true,base='https://trusted.test/wp-json/wc/store/v1'){
+ const env={VITE_WOOCOMMERCE_CART_ENABLED:String(enabled),VITE_WOOCOMMERCE_CART_API_BASE_URL:base};
+ let source=readFileSync(new URL('../src/services/storeCartService.ts',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replace(/import\.meta\.env\.([A-Z_]+)/g,(_,key)=>JSON.stringify(env[key])??'undefined');
+ source=stripTypeScriptTypes(source).replaceAll('export ','');
+ const calls=[],responses=[];
+ const context={URL,AbortSignal,Error,localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},document:{createElement:()=>({set innerHTML(value){this.textContent=value.replace(/<[^>]*>/g,'')}})},mapWooProduct:item=>({id:item.id,name:item.name,price:Number(item.prices.price)/100}),fetch:async(url,options)=>{calls.push({url:String(url),options});const next=responses.shift();if(next instanceof Error)throw next;if(!next)throw new Error('Unexpected mock request');return next;}};
+ vm.runInNewContext(source+';this.api={getStoreCart,addStoreCartItem,updateStoreCartItem,removeStoreCartItem,StoreCartError}',context);
+ return {api:context.api,calls,responses};
+}
+for(const [enabled,base] of [[false,'https://trusted.test/store'],[true,'http://staging.test/store'],[true,'/store-api'],[true,'https://user:secret@trusted.test/store']]){
+ const test=load(enabled,base);await assert.rejects(test.api.getStoreCart());await assert.rejects(test.api.addStoreCartItem(11,1));assert.equal(test.calls.length,0);
+}
+storage.clear();let test=load();test.responses.push(response(),response(fixture(2),200,'token-2'));
+let cart=await test.api.addStoreCartItem(11,2);assert.equal(test.calls.length,2);assert.equal(test.calls[0].options.method,'GET');assert.equal(test.calls[1].options.headers['Cart-Token'],'token-1');assert.equal(test.calls[1].options.headers.Nonce,undefined);assert.deepEqual(JSON.parse(test.calls[1].options.body),{id:11,quantity:2});assert.equal(cart.totals.total,980);assert.equal(cart.items[0].lineTotal,900);assert.equal(cart.totals.subtotal,1000);assert.equal(cart.totals.currencyCode,'LKR');
+// A new module instance simulates refreshing the page, preserving only token storage.
+test=load();test.responses.push(response(),response(),response(fixture(0)));
+await test.api.getStoreCart();assert.equal(test.calls[0].options.headers['Cart-Token'],'token-2');
+await test.api.updateStoreCartItem('item-key',3);assert.deepEqual(JSON.parse(test.calls[1].options.body),{key:'item-key',quantity:3});
+cart=await test.api.removeStoreCartItem('item-key');assert.equal(cart.items.length,0);assert.deepEqual(JSON.parse(test.calls[2].options.body),{key:'item-key'});
+for(const call of test.calls){assert.equal(call.options.redirect,'error');assert.equal(call.options.credentials,'omit');assert.equal(call.options.cache,'no-store');assert.ok(!/checkout|customer|payment/.test(call.url));}
+await assert.rejects(test.api.updateStoreCartItem('item-key',0));
+test.responses.push(response({message:'<b>Out of stock</b>',data:{cart:fixture()}},409,null));await assert.rejects(test.api.addStoreCartItem(11,4),error=>error.message==='Out of stock'&&error.cart.items.length===1);
+test.responses.push(response({},401,null));await assert.rejects(test.api.getStoreCart(),/session/);assert.equal(storage.size,0);
+const missing=load();missing.responses.push(response(fixture(),200,null));await assert.rejects(missing.api.getStoreCart(),/header/);
+const network=load();network.responses.push(new Error('Mock connection failed'));await assert.rejects(network.api.getStoreCart(),/connection/);
+// A failed mutation is not automatically replayed.
+const failed=load();failed.responses.push(response(),new Error('Mock timeout'));await assert.rejects(failed.api.addStoreCartItem(11,1),/timeout/);assert.equal(failed.calls.length,2);
+console.log('PASS: HTTPS/disabled gates, token persistence/rotation, API totals, mutations, stock conflict, expired/missing token and network failures. No network requests made.');

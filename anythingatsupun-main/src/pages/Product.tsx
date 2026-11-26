@@ -339,7 +339,7 @@ function ProductDetails({p}:{p:Product}) {
             <button
               type="button"
               className="pd-add"
-              disabled={!p.stock || addState !== "idle"}
+              disabled={!p.stock || addState !== "idle" || (store.cartApiEnabled&&store.cartLoading)}
               onClick={addToCart}
               aria-busy={addState === "loading"}
             >

@@ -30,7 +30,7 @@ export function ProductCard({product}:{product:Product}){
    </div>
   </div>
   <div className="product-purchase-reveal">
-   {product.options?<Link className="product-purchase-button" to={`/product/${product.id}`} aria-label={`Select options for ${product.name}`}><ShoppingCart/>{purchaseLabel}</Link>:<button type="button" className={`product-purchase-button ${addState==='added'?'is-added':''}`} disabled={!product.stock||addState!=='idle'} onClick={addToCart} aria-label={product.stock?`${addState==='loading'?'Adding':addState==='added'?'Added':'Add'} ${product.name} to cart`:undefined} aria-busy={addState==='loading'}>{addState==='loading'?<LoaderCircle className="cart-add-spinner"/>:addState==='added'?<Check/>:<ShoppingCart/>}<span aria-live="polite">{addState==='loading'?'Adding...':addState==='added'?'Added to Cart':purchaseLabel}</span></button>}
+   {product.options?<Link className="product-purchase-button" to={`/product/${product.id}`} aria-label={`Select options for ${product.name}`}><ShoppingCart/>{purchaseLabel}</Link>:<button type="button" className={`product-purchase-button ${addState==='added'?'is-added':''}`} disabled={!product.stock||addState!=='idle'||(store.cartApiEnabled&&store.cartLoading)} onClick={addToCart} aria-label={product.stock?`${addState==='loading'?'Adding':addState==='added'?'Added':'Add'} ${product.name} to cart`:undefined} aria-busy={addState==='loading'}>{addState==='loading'?<LoaderCircle className="cart-add-spinner"/>:addState==='added'?<Check/>:<ShoppingCart/>}<span aria-live="polite">{addState==='loading'?'Adding...':addState==='added'?'Added to Cart':purchaseLabel}</span></button>}
   </div>
  </article>
 }

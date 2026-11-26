@@ -36,7 +36,8 @@ export function mapStoreCart(cart:WooCart):StoreCart {
  return {items,itemCount:cart.items_count,totals:{subtotal:amount(t.total_items,minor),discount:amount(t.total_discount,minor),shipping:t.total_shipping===null?null:amount(t.total_shipping,minor),tax:amount(t.total_tax,minor),fees:amount(t.total_fees,minor),total:amount(t.total_price,minor),currencyCode:t.currency_code,currencyMinorUnit:minor}};
 }
 export class StoreCartError extends Error {
- constructor(message:string,public cart?:StoreCart){super(message)}
+ cart?:StoreCart;
+ constructor(message:string,cart?:StoreCart){super(message);this.cart=cart}
 }
 let memoryToken='';let tokenScope='';let queue:Promise<unknown>=Promise.resolve();
 function sessionKey(base:URL){return 'aas-store-cart-token:'+base.href;}

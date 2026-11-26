@@ -51,3 +51,11 @@ Products and categories load from the public WooCommerce Store API. Accounts, or
 ---
 
 <p align="center"><b>Discover • Shop • Checkout</b></p>
+
+### Prepared Store API cart
+
+Cart integration remains disabled by default. Set VITE_WOOCOMMERCE_CART_ENABLED=true only after a trusted staging HTTPS endpoint is available, and set VITE_WOOCOMMERCE_CART_API_BASE_URL to its absolute HTTPS Store API base. The local HTTP product proxy is never used for cart requests. When disabled, the existing local cart remains active; API failures while enabled never fall back to a local cart.
+
+The headless session uses Cart-Token (so no Nonce is required), scoped to the API URL and persisted across refreshes. Configure backend CORS to allow the frontend origin, Content-Type and Cart-Token request headers, and expose Cart-Token response headers. Redirects are rejected. Expired sessions require an explicit reload; failed mutations are never automatically replayed. Do not store admin keys or server nonces in VITE variables.
+
+Enabled carts use WooCommerce line totals and cart totals. Local coupon and payment fee estimates do not alter those totals. Checkout submission, customer/address updates, coupon submission, authentication and payments are not implemented.
