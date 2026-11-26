@@ -14,8 +14,12 @@ import {
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { ProductCard } from "../components/ProductCard";
-import { money, products } from "../data/catalog";
+import { money } from "../data/catalog";
 import { useStore } from "../context/StoreContext";
+
+import {trackRecentlyViewed} from "../services/recentlyViewed";
+import {getProductById} from "../services/productService";
+import type {Product} from "../types/commerce";
 
 type ProductTab = "details" | "reviews" | "shipping";
 type ReviewForm = {
@@ -28,8 +32,20 @@ const emptyReview: ReviewForm = { rating: 0, name: "", email: "", message: "" };
 
 export function ProductPage() {
   const { id } = useParams();
-  const p =
-    products.find((product) => product.id === Number(id)) || products[0];
+  const [state,setState]=useState<{id:string|undefined;product:Product|null;error:string|null;loading:boolean}>({id,product:null,error:null,loading:true});
+  const [revision,setRevision]=useState(0);
+  useEffect(()=>{
+   let active=true;setState({id,product:null,error:null,loading:true});
+   getProductById(Number(id)).then(product=>{if(active)setState({id,product,error:null,loading:false})}).catch(error=>{if(active)setState({id,product:null,error:error instanceof Error?error.message:'Unable to load product.',loading:false})});
+   return()=>{active=false};
+  },[id,revision]);
+  if(state.loading||state.id!==id)return <div className="container page" role="status">Loading product...</div>;
+  if(state.error)return <div className="container page" role="alert"><p>{state.error}</p><button onClick={()=>setRevision(value=>value+1)}>Try again</button></div>;
+  if(!state.product)return <div className="container page"><h1>Product not found</h1><Link to="/shop">Browse products</Link></div>;
+  return <ProductDetails key={id} p={state.product}/>;
+}
+function ProductDetails({p}:{p:Product}) {
+  const {products}=useStore();
   const store = useStore();
   const [qty, setQty] = useState(1);
   const [tab, setTab] = useState<ProductTab>("details");
@@ -44,7 +60,7 @@ export function ProductPage() {
   >("idle");
   const [reviewError, setReviewError] = useState("");
   const relatedRef = useRef<HTMLDivElement>(null);
-  const images = useMemo(() => [...new Set([p.image])], [p.image]);
+  const images = useMemo(() => [...new Set(p.images?.length?p.images:[p.image])], [p]);
   const related = useMemo(
     () =>
       products
@@ -55,13 +71,14 @@ export function ProductPage() {
             Number(a.category === p.category),
         )
         .slice(0, 8),
-    [p],
+    [p,products],
   );
   const discount = p.originalPrice
     ? Math.round((1 - p.price / p.originalPrice) * 100)
     : 0;
   const wished = store.wishlist.includes(p.id);
   useEffect(() => {
+    trackRecentlyViewed(p.id);
     setQty(1);
     setSelectedImage(p.image);
     setTab("details");
@@ -333,7 +350,7 @@ export function ProductPage() {
             </span>
           </div>
           <div className="pd-meta">
-            SKU: AAS-{p.id.toString().padStart(4, "0")} · Category:{" "}
+            SKU: {p.sku || "Unavailable"} · Category:{" "}
             <Link to={`/category/${p.category}`}>{p.category}</Link>
           </div>
         </div>

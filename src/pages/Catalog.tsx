@@ -11,10 +11,11 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { products, type CategoryNode, type Product } from "../data/catalog";
+import { type Product } from "../data/catalog";
 import { ProductCard } from "../components/ProductCard";
 import { CategoryNavigation } from "../components/catalog/CategoryNavigation";
-import { getPublishedCategories } from "../services/categoryService";
+
+import {useStore} from "../context/StoreContext";
 
 type SortOption = "default" | "low" | "high" | "rating" | "newest";
 type ViewOption = "grid" | "list";
@@ -25,22 +26,13 @@ const shopCollections = [
 ] as const;
 
 export function Catalog({ search = false }: { search?: boolean }) {
+  const {categories:categoryTree,products,productsLoading,productsError,reloadProducts}=useStore();
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = search ? (searchParams.get("q") || "").trim() : "";
   const collectionSlug = !search && !slug ? searchParams.get("collection") || "" : "";
   const shopCollection = shopCollections.find((item) => item.id === collectionSlug);
-  const [categoryTree, setCategoryTree] = useState<CategoryNode[]>([]);
-  useEffect(() => {
-    let active = true;
-    getPublishedCategories().then((items) => {
-      if (active) setCategoryTree(items);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
   const category = categoryTree.find((item) => item.slug === slug);
   const subcategorySlug = searchParams.get("subcategory") || "";
   const subcategory = category?.children?.find(
@@ -74,15 +66,15 @@ export function Catalog({ search = false }: { search?: boolean }) {
     () =>
       products.filter(
         (product) =>
-          (!slug || product.category === slug) &&
-          (!subcategory || product.subcategory === subcategory.slug) &&
+          (!slug || product.categories?.some(item=>item.slug===slug)) &&
+          (!subcategory || product.categories?.some(item=>item.slug===subcategory.slug)) &&
           (!shopCollection || shopCollection.matches(product)) &&
           (!query ||
             `${product.name} ${product.brand}`
               .toLowerCase()
               .includes(query.toLowerCase())),
       ),
-    [slug, query, subcategory, shopCollection],
+    [products, slug, query, subcategory, shopCollection],
   );
   const availableBrands = useMemo(
     () => [...new Set(scopeProducts.map((product) => product.brand))].sort(),
@@ -392,7 +384,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
         <div className="catalog-layout">
           {sidebar}
           <section className="catalog-results" aria-live="polite">
-            {visible.length ? (
+            {productsLoading ? <p role="status">Loading products...</p> : productsError ? <div role="alert"><p>{productsError}</p><button type="button" onClick={reloadProducts}>Try again</button></div> : visible.length ? (
               <div
                 className={`product-grid catalog-product-grid ${view === "list" ? "list-view" : ""}`}
               >

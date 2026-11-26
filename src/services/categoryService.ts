@@ -1,49 +1,11 @@
-import {
-  buildCategoryTree,
-  categoryRecords,
-  type Category,
-  type CategoryNode,
-} from "../data/catalog";
-import {fallbackProducts} from '../data/fallback/catalog';
-
-export interface CategoryRepository {
-  getPublishedCategories(): Promise<CategoryNode[]>;
-}
-
-class LocalCategoryRepository implements CategoryRepository {
-  async getPublishedCategories(): Promise<CategoryNode[]> {
-    const recordsWithCounts = categoryRecords.map((category) => ({
-      ...category,
-      productCount: fallbackProducts.filter((product) =>
-        category.parentId === null
-          ? product.category === category.slug
-          : product.subcategory === category.slug,
-      ).length,
-    }));
-    return buildCategoryTree(recordsWithCounts)
-      .filter(
-        (category) =>
-          (category.productCount || 0) > 0 || category.showWhenEmpty,
-      )
-      .map((category) => ({
-        ...category,
-        children: category.children.filter(
-          (child) => (child.productCount || 0) > 0 || child.showWhenEmpty,
-        ),
-      }));
-  }
-}
-
-// Replace this repository with a WooCommerce REST implementation when the
-// WordPress endpoint is available. Components do not need to change.
-const categoryRepository: CategoryRepository = new LocalCategoryRepository();
-
-export const getPublishedCategories = () =>
-  categoryRepository.getPublishedCategories();
-
-export function flattenCategories(categories: CategoryNode[]): Category[] {
-  return categories.flatMap((category) => [
-    category,
-    ...flattenCategories(category.children),
-  ]);
-}
+import {buildCategoryTree} from '../data/catalog';
+import type {Category,CategoryNode} from '../types/commerce';
+import {storeCollection} from './productService';
+export interface CategoryRepository {getPublishedCategories():Promise<CategoryNode[]>}
+interface WooCategory {id:number;name:string;slug:string;parent:number;description:string;count:number;image:{src:string}|null}
+const categoryRepository:CategoryRepository={async getPublishedCategories(){
+ const categories=await storeCollection<WooCategory>('products/categories');
+ return buildCategoryTree(categories.map((category,index)=>({id:category.id,name:category.name,slug:category.slug,parentId:category.parent||null,description:category.description,image:category.image?.src||'/assets/products.svg',productCount:category.count,order:index,visible:true})));
+}};
+export const getPublishedCategories=()=>categoryRepository.getPublishedCategories();
+export function flattenCategories(categories:CategoryNode[]):Category[]{return categories.flatMap(category=>[category,...flattenCategories(category.children)])}

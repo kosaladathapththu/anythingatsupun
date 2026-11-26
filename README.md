@@ -24,13 +24,14 @@
 
 ```bash
 npm ci
+# Copy .env.example to .env.local before starting the development server.
 npm run dev
 npm run build
 ```
 
 ## Integration Status
 
-**Frontend prototype — WordPress/WooCommerce API integration pending.** Product data is currently local; real accounts, admin updates, orders and payments are not connected.
+Products and categories load from the public WooCommerce Store API. Accounts, order creation and payments remain unconnected. Copy `.env.example` to `.env.local` for the local HTTP staging proxy. Production builds must set `VITE_WOOCOMMERCE_STORE_API_BASE_URL` to an HTTPS Store API base ending in `/wp-json/wc/store/v1`, or configure an HTTPS same-origin reverse proxy; Vite?s development proxy is not included in production. No admin keys are required.
 
 📄 [Backend API Handover](docs/API-INTEGRATION-HANDOVER.md) · 🌐 [Existing Live Store](https://anythingatsupun.lk/)
 

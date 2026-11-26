@@ -1,17 +1,19 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {Link} from 'react-router-dom';
-import {money,products} from '../../data/catalog';
+import {money} from '../../data/catalog';
 import {getRecentlyViewedIds,recentlyViewedUpdateEvent} from '../../services/recentlyViewed';
 
-const productsById=new Map(products.map(product=>[product.id,product]));
+import {useStore} from "../../context/StoreContext";
 
 export function RecentlyViewed(){
+ const {products}=useStore();
+ const productsById=useMemo(()=>new Map(products.map(product=>[product.id,product])),[products]);
  const [ids,setIds]=useState<number[]>([]);
  const rail=useRef<HTMLDivElement>(null);
  const [scrollState,setScrollState]=useState({start:true,end:true,overflow:false});
  useEffect(()=>{const update=()=>setIds(getRecentlyViewedIds());update();window.addEventListener(recentlyViewedUpdateEvent,update);window.addEventListener('storage',update);return()=>{window.removeEventListener(recentlyViewedUpdateEvent,update);window.removeEventListener('storage',update)}},[]);
- const viewed=useMemo(()=>ids.map(id=>productsById.get(id)).filter((product):product is (typeof products)[number]=>Boolean(product)),[ids]);
+ const viewed=useMemo(()=>ids.map(id=>productsById.get(id)).filter((product):product is (typeof products)[number]=>Boolean(product)),[ids,productsById]);
  useEffect(()=>{const element=rail.current;if(!element)return;const update=()=>setScrollState({start:element.scrollLeft<=2,end:element.scrollLeft+element.clientWidth>=element.scrollWidth-2,overflow:element.scrollWidth>element.clientWidth+2});update();element.addEventListener('scroll',update,{passive:true});const resize=new ResizeObserver(update);resize.observe(element);return()=>{element.removeEventListener('scroll',update);resize.disconnect()}},[viewed.length]);
  if(!viewed.length)return null;
  const move=(direction:number)=>rail.current?.scrollBy({left:direction*rail.current.clientWidth*.9,behavior:'smooth'});
