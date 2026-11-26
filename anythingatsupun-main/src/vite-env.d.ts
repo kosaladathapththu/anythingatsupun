@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
  readonly VITE_WORDPRESS_API_BASE_URL?:string;
+ readonly VITE_WOOCOMMERCE_CART_ENABLED?:string;
+ readonly VITE_WOOCOMMERCE_CART_API_BASE_URL?:string;
  readonly VITE_WOOCOMMERCE_STORE_API_BASE_URL?:string;
  readonly VITE_WOOCOMMERCE_STORE_API_PRODUCTION_BASE_URL?:string;
  readonly VITE_WOOCOMMERCE_MEDIA_BASE_URL?:string;

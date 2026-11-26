@@ -3,7 +3,9 @@ export type CategoryId = number;
 export interface Product { id:ProductId; name:string; sku?:string; images?:string[]; categories?:Array<{id:number;name:string;slug:string}>; category:string; subcategory?:string; brand:string; price:number; originalPrice?:number; image:string; stock:boolean; rating:number; options?:boolean; description:string }
 export interface Category { id:CategoryId; name:string; slug:string; parentId:CategoryId|null; image:string; productCount?:number; order:number; visible:boolean; showWhenEmpty?:boolean; description:string }
 export type CategoryNode=Category&{children:CategoryNode[]};
-export interface CartLine { product:Product; qty:number }
+export interface CartLine { product:Product; qty:number; key?:string; lineSubtotal?:number; lineTotal?:number }
+export interface CartTotals { subtotal:number; discount:number; shipping:number|null; tax:number; fees:number; total:number; currencyCode:string; currencyMinorUnit:number }
+export interface StoreCart { items:CartLine[]; itemCount:number; totals:CartTotals }
 export interface PersistedCartLine { productId:ProductId; quantity:number }
 export interface CheckoutAddress { firstName:string; lastName:string; email:string; phone:string; address1:string; city:string; province:string; postalCode:string; country:string }
 export interface CheckoutDraft { billing:CheckoutAddress; shipping?:CheckoutAddress; notes?:string; paymentMethod:string; lines:PersistedCartLine[] }
