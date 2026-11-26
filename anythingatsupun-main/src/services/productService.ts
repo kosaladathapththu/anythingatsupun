@@ -1,6 +1,6 @@
-import {apiConfig} from '../config/api';
+import {storeApiUrl,resolveStoreImage} from '../config/api';
 import type {Product} from '../types/commerce';
-export interface ProductQuery { categorySlug?:string; subcategorySlug?:string; search?:string }
+export interface ProductQuery { categorySlug?:string; subcategorySlug?:string; search?:string; onSale?:boolean; inStock?:boolean; orderBy?:'date'|'price'|'rating'; order?:'asc'|'desc'; signal?:AbortSignal }
 export interface ProductRepository {getPublishedProducts(query?:ProductQuery):Promise<Product[]>;getProductById(id:number):Promise<Product|null>}
 interface WooProduct {
  id:number;name:string;sku:string;description:string;short_description:string;
@@ -15,37 +15,46 @@ export function mapWooProduct(item:WooProduct):Product {
  const divisor=10**item.prices.currency_minor_unit;
  const price=Number(item.prices.price)/divisor;
  const regular=Number(item.prices.regular_price)/divisor;
- const images=(item.images||[]).map(image=>image.src).filter(Boolean).map(src=>import.meta.env.PROD?src.replace(/^http:/,'https:'):src);
+ const images=(item.images||[]).map(image=>resolveStoreImage(image.src));
  const categories=item.categories||[];
  return {id:item.id,name:text(item.name),sku:item.sku||'',price,originalPrice:regular>price?regular:undefined,image:images[0]||'/assets/products.svg',images,categories,category:categories[0]?.slug||'',subcategory:categories[1]?.slug,
  brand:text(item.brands?.[0]?.name||item.attributes?.find(attribute=>/^(brand|pa_brand)$/i.test(attribute.name))?.terms[0]?.name||''),stock:item.is_in_stock===true,rating:Number(item.average_rating)||0,options:item.has_options,description:text(item.description||item.short_description||'')};
 }
-export async function storeRequest(path:string):Promise<Response> {
- const base=apiConfig.wooCommerceStoreApiBaseUrl;
- if(!base)throw new Error('Product API is not configured.');
- if(import.meta.env.PROD&&!/^\/(?!\/)/.test(base)&&!base.startsWith('https://'))throw new Error('The production product API must use HTTPS.');
- const response=await fetch(base+'/'+path,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(15000)});
+export async function storeRequest(path:string,signal?:AbortSignal):Promise<Response> {
+ const response=await fetch(storeApiUrl(path),{headers:{Accept:'application/json'},signal:signal?AbortSignal.any([signal,AbortSignal.timeout(15000)]):AbortSignal.timeout(15000)});
+ if(import.meta.env.PROD&&response.url&&new URL(response.url).protocol!=='https:')throw new Error('The Store API redirected to an insecure URL.');
  if(!response.ok&&response.status!==404)throw new Error('Store request failed ('+response.status+'). Please try again.');
  return response;
 }
-export async function storeCollection<T>(path:string):Promise<T[]> {
+export async function storeCollection<T>(path:string,signal?:AbortSignal):Promise<T[]> {
  const items:T[]=[];
+ let previousPage='';
  for(let page=1;;page++){
-  const response=await storeRequest(path+(path.includes('?')?'&':'?')+'per_page=100&page='+page);
+  const response=await storeRequest(path+(path.includes('?')?'&':'?')+'per_page=100&page='+page,signal);
   if(!response.ok)throw new Error('Store collection was not found.');
   const data:unknown=await response.json();
   if(!Array.isArray(data))throw new Error('Invalid store response.');
+  const fingerprint=JSON.stringify(data);
+  if(data.length&&fingerprint===previousPage)throw new Error('The Store API repeated a page of results.');
+  previousPage=fingerprint;
   items.push(...data);
-  const totalPages=Number(response.headers.get('X-WP-TotalPages'));
-  if(totalPages?page>=totalPages:data.length<100)break;
+  const header=response.headers.get('X-WP-TotalPages');
+  const totalPages=header===null?null:Number(header);
+  if(totalPages!==null&&(!Number.isInteger(totalPages)||totalPages<0))throw new Error('Invalid Store API pagination.');
+  if(totalPages!==null?page>=totalPages:data.length<100)break;
+  if(!data.length||page>=1000)throw new Error('Unable to retrieve the complete store collection.');
  }
  return items;
 }
 class WooCommerceProductRepository implements ProductRepository {
  async getPublishedProducts(query:ProductQuery={}):Promise<Product[]> {
-  const items=(await storeCollection<WooProduct>('products')).map(mapWooProduct);
-  const search=query.search?.trim().toLowerCase();
-  return items.filter(product=>(!query.categorySlug||product.categories?.some(category=>category.slug===query.categorySlug))&&(!query.subcategorySlug||product.categories?.some(category=>category.slug===query.subcategorySlug))&&(!search||(product.name+' '+product.brand).toLowerCase().includes(search)));
+  const params=new URLSearchParams({orderby:query.orderBy||'id',order:query.order||'asc'});
+  if(query.search?.trim())params.set('search',query.search.trim());
+  const category=query.subcategorySlug||query.categorySlug;
+  if(category)params.set('category',category);
+  if(query.onSale)params.set('on_sale','true');
+  if(query.inStock)params.set('stock_status[]','instock');
+  return (await storeCollection<WooProduct>('products?'+params,query.signal)).map(mapWooProduct);
  }
  async getProductById(id:number):Promise<Product|null>{
   if(!Number.isInteger(id)||id<=0)return null;

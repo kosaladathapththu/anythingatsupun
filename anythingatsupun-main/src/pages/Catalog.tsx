@@ -15,6 +15,7 @@ import { type Product } from "../data/catalog";
 import { ProductCard } from "../components/ProductCard";
 import { CategoryNavigation } from "../components/catalog/CategoryNavigation";
 
+import {getPublishedProducts} from "../services/productService";
 import {useStore} from "../context/StoreContext";
 
 type SortOption = "default" | "low" | "high" | "rating" | "newest";
@@ -26,23 +27,39 @@ const shopCollections = [
 ] as const;
 
 export function Catalog({ search = false }: { search?: boolean }) {
-  const {categories:categoryTree,products,productsLoading,productsError,reloadProducts}=useStore();
+  const {categories:categoryTree,categoriesLoading,categoriesError,reloadCategories,products:storeProducts,productsLoading:storeLoading,productsError:storeError,reloadProducts:reloadStore}=useStore();
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const query = search ? (searchParams.get("q") || "").trim() : "";
   const collectionSlug = !search && !slug ? searchParams.get("collection") || "" : "";
   const shopCollection = shopCollections.find((item) => item.id === collectionSlug);
+  const [scoped,setScoped]=useState<{key:string;items:Product[];loading:boolean;error:string|null}>({key:'',items:[],loading:true,error:null});
+  const [requestRevision,setRequestRevision]=useState(0);
+  const subcategoryFilter=searchParams.get('subcategory')||'';
+  const scopeKey=JSON.stringify([slug||'',subcategoryFilter,query]);
+  const hasServerScope=Boolean(slug||subcategoryFilter||query);
+  useEffect(()=>{
+   if(!hasServerScope)return;
+   const controller=new AbortController();
+   let active=true;setScoped({key:scopeKey,items:[],loading:true,error:null});
+   getPublishedProducts({categorySlug:slug,subcategorySlug:subcategoryFilter,search:query,signal:controller.signal}).then(items=>{if(active)setScoped({key:scopeKey,items,loading:false,error:null})}).catch(error=>{if(active)setScoped({key:scopeKey,items:[],loading:false,error:error instanceof Error?error.message:'Unable to load products.'})});
+   return()=>{active=false;controller.abort()};
+  },[scopeKey,requestRevision]);
+  const products=hasServerScope?(scoped.key===scopeKey?scoped.items:[]):storeProducts;
+  const productsLoading=hasServerScope?(scoped.key!==scopeKey||scoped.loading):storeLoading;
+  const productsError=hasServerScope?(scoped.key===scopeKey?scoped.error:null):storeError;
+  const reloadProducts=()=>hasServerScope?setRequestRevision(value=>value+1):reloadStore();
   const category = categoryTree.find((item) => item.slug === slug);
   const subcategorySlug = searchParams.get("subcategory") || "";
   const subcategory = category?.children?.find(
     (item) => item.slug === subcategorySlug,
   );
   useEffect(() => {
-    if (categoryTree.length && slug && !category) {
+    if (!categoriesLoading && !categoriesError && categoryTree.length && slug && !category) {
       navigate("/shop", { replace: true });
     }
-  }, [categoryTree.length, slug, category, navigate]);
+  }, [categoriesLoading,categoriesError,categoryTree.length, slug, category, navigate]);
   useEffect(() => {
     if (!category || !subcategorySlug || subcategory) return;
     const next = new URLSearchParams(searchParams);
@@ -66,13 +83,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
     () =>
       products.filter(
         (product) =>
-          (!slug || product.categories?.some(item=>item.slug===slug)) &&
-          (!subcategory || product.categories?.some(item=>item.slug===subcategory.slug)) &&
-          (!shopCollection || shopCollection.matches(product)) &&
-          (!query ||
-            `${product.name} ${product.brand}`
-              .toLowerCase()
-              .includes(query.toLowerCase())),
+          (!shopCollection || shopCollection.matches(product)),
       ),
     [products, slug, query, subcategory, shopCollection],
   );
@@ -283,6 +294,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
         </div>
       </section>
       <div className="container catalog-shell">
+        {categoriesError&&<div role="alert"><p>Unable to load categories. {categoriesError}</p><button type="button" onClick={reloadCategories}>Try again</button></div>}
         <nav className="catalog-breadcrumb" aria-label="Breadcrumb">
           <Link to="/">
             <Home />

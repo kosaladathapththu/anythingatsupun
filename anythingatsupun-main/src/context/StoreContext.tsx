@@ -6,10 +6,13 @@ import {readCart,saveCart} from '../services/cartCheckoutService';
 import {readWishlist,saveWishlist} from '../services/wishlistReviewService';
 type CartItem=CartLine;
 type CartFeedback={type:'success'|'error';message:string;productName?:string}|null;
-type Store={categories:CategoryNode[];products:Product[];productsLoading:boolean;productsError:string|null;reloadProducts:()=>void;cart:CartItem[];wishlist:number[];add:(p:Product,quantity?:number)=>Promise<void>;remove:(id:number)=>void;setQty:(id:number,q:number)=>void;toggleWish:(id:number)=>void;cartCount:number;subtotal:number;cartFeedback:CartFeedback;dismissCartFeedback:()=>void};
+type Store={categories:CategoryNode[];categoriesLoading:boolean;categoriesError:string|null;reloadCategories:()=>void;products:Product[];productsLoading:boolean;productsError:string|null;reloadProducts:()=>void;cart:CartItem[];wishlist:number[];add:(p:Product,quantity?:number)=>Promise<void>;remove:(id:number)=>void;setQty:(id:number,q:number)=>void;toggleWish:(id:number)=>void;cartCount:number;subtotal:number;cartFeedback:CartFeedback;dismissCartFeedback:()=>void};
 const C=createContext<Store|null>(null);
 export function StoreProvider({children}:{children:React.ReactNode}){
  const [categories,setCategories]=useState<CategoryNode[]>([]);
+ const [categoriesLoading,setCategoriesLoading]=useState(true);
+ const [categoriesError,setCategoriesError]=useState<string|null>(null);
+ const [categoryRevision,setCategoryRevision]=useState(0);
  const [products,setProducts]=useState<Product[]>([]);
  const [productsLoading,setProductsLoading]=useState(true);
  const [productsError,setProductsError]=useState<string|null>(null);
@@ -19,13 +22,18 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  useEffect(()=>{
   let active=true;
   setProductsLoading(true);setProductsError(null);
-  Promise.all([getPublishedProducts(),getPublishedCategories()]).then(([items,categoryItems])=>{
+  getPublishedProducts().then(items=>{
    if(!active)return;
-   setProducts(items);setCategories(categoryItems);
+   setProducts(items);
    if(!cartRestored.current){const restored=readCart(items);const current=cartRef.current;const next=[...current,...restored.filter(item=>!current.some(line=>line.product.id===item.product.id))];cartRef.current=next;setCart(next);cartRestored.current=true;}
   }).catch(error=>{if(active){setProducts([]);setProductsError(error instanceof Error?error.message:'Unable to load products.')}}).finally(()=>{if(active)setProductsLoading(false)});
   return()=>{active=false};
  },[revision]);
+ useEffect(()=>{
+  let active=true;setCategoriesLoading(true);setCategoriesError(null);
+  getPublishedCategories().then(items=>{if(active)setCategories(items)}).catch(error=>{if(active){setCategories([]);setCategoriesError(error instanceof Error?error.message:'Unable to load categories.')}}).finally(()=>{if(active)setCategoriesLoading(false)});
+  return()=>{active=false};
+ },[categoryRevision]);
  const [wishlist,setWishlist]=useState<number[]>(readWishlist);
  const [cartFeedback,setCartFeedback]=useState<CartFeedback>(null);
  const cartRef=useRef(cart);
@@ -34,7 +42,7 @@ export function StoreProvider({children}:{children:React.ReactNode}){
  useEffect(()=>()=>{if(feedbackTimer.current)clearTimeout(feedbackTimer.current)},[]);
  const showFeedback=(feedback:Exclude<CartFeedback,null>)=>{setCartFeedback(feedback);if(feedbackTimer.current)clearTimeout(feedbackTimer.current);feedbackTimer.current=setTimeout(()=>setCartFeedback(null),3000)};
  const commitCart=(next:CartItem[])=>{saveCart(next.map(item=>({productId:item.product.id,quantity:item.qty})));cartRef.current=next;setCart(next)};
- const value=useMemo(()=>({categories,products,productsLoading,productsError,reloadProducts:()=>setRevision(value=>value+1),cart,wishlist,add:async(p:Product,quantity=1)=>{if(!p.stock)throw new Error('This product is currently out of stock.');await new Promise<void>(resolve=>setTimeout(resolve,120));try{const amount=Math.max(1,Math.floor(quantity));const current=cartRef.current;const next=current.some(x=>x.product.id===p.id)?current.map(x=>x.product.id===p.id?{...x,qty:x.qty+amount}:x):[...current,{product:p,qty:amount}];commitCart(next);showFeedback({type:'success',message:'Added to cart successfully!',productName:p.name})}catch(error){showFeedback({type:'error',message:'Unable to add this item. Please try again.',productName:p.name});throw error}},remove:(id:number)=>{const next=cartRef.current.filter(x=>x.product.id!==id);commitCart(next)},setQty:(id:number,q:number)=>{const next=cartRef.current.map(x=>x.product.id===id?{...x,qty:Math.max(1,q)}:x);commitCart(next)},toggleWish:(id:number)=>setWishlist(w=>w.includes(id)?w.filter(x=>x!==id):[...w,id]),cartCount:cart.reduce((a,x)=>a+x.qty,0),subtotal:cart.reduce((a,x)=>a+x.product.price*x.qty,0),cartFeedback,dismissCartFeedback:()=>setCartFeedback(null)}),[cart,wishlist,cartFeedback,categories,products,productsLoading,productsError]);
+ const value=useMemo(()=>({categories,categoriesLoading,categoriesError,reloadCategories:()=>setCategoryRevision(value=>value+1),products,productsLoading,productsError,reloadProducts:()=>setRevision(value=>value+1),cart,wishlist,add:async(p:Product,quantity=1)=>{if(!p.stock)throw new Error('This product is currently out of stock.');await new Promise<void>(resolve=>setTimeout(resolve,120));try{const amount=Math.max(1,Math.floor(quantity));const current=cartRef.current;const next=current.some(x=>x.product.id===p.id)?current.map(x=>x.product.id===p.id?{...x,qty:x.qty+amount}:x):[...current,{product:p,qty:amount}];commitCart(next);showFeedback({type:'success',message:'Added to cart successfully!',productName:p.name})}catch(error){showFeedback({type:'error',message:'Unable to add this item. Please try again.',productName:p.name});throw error}},remove:(id:number)=>{const next=cartRef.current.filter(x=>x.product.id!==id);commitCart(next)},setQty:(id:number,q:number)=>{const next=cartRef.current.map(x=>x.product.id===id?{...x,qty:Math.max(1,q)}:x);commitCart(next)},toggleWish:(id:number)=>setWishlist(w=>w.includes(id)?w.filter(x=>x!==id):[...w,id]),cartCount:cart.reduce((a,x)=>a+x.qty,0),subtotal:cart.reduce((a,x)=>a+x.product.price*x.qty,0),cartFeedback,dismissCartFeedback:()=>setCartFeedback(null)}),[cart,wishlist,cartFeedback,categories,categoriesLoading,categoriesError,products,productsLoading,productsError]);
  return <C.Provider value={value}>{children}</C.Provider>
 }
 export const useStore=()=>{const v=useContext(C);if(!v)throw Error('Store missing');return v};

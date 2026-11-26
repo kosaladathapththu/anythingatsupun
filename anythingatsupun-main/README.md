@@ -44,7 +44,7 @@ npm run build
 
 ## Integration Status
 
-Products and categories load from the public WooCommerce Store API. Accounts, order creation and payments remain unconnected. Copy `.env.example` to `.env.local` for the local HTTP staging proxy. Production builds must set `VITE_WOOCOMMERCE_STORE_API_BASE_URL` to an HTTPS Store API base ending in `/wp-json/wc/store/v1`, or configure an HTTPS same-origin reverse proxy; Vite?s development proxy is not included in production. No admin keys are required.
+Products and categories load from the public WooCommerce Store API. Accounts, order creation and payments remain unconnected. Copy `.env.example` to `.env.local` for the local HTTP staging proxy. Production builds must set `VITE_WOOCOMMERCE_STORE_API_PRODUCTION_BASE_URL` to an absolute HTTPS Store API base (normally ending in `/wp-json/wc/store/v1`), including when using a same-origin production reverse proxy. An existing absolute HTTPS `VITE_WOOCOMMERCE_STORE_API_BASE_URL` is also accepted. The development-only `/store-api` value is never used in production. Set `VITE_WOOCOMMERCE_MEDIA_BASE_URL` to the backend origin for relative images; use `VITE_WOOCOMMERCE_MEDIA_PRODUCTION_BASE_URL` for an explicit HTTPS production media origin. Insecure or invalid media uses the existing image placeholder. No admin keys are required.
 
 📄 [Backend API Handover](docs/API-INTEGRATION-HANDOVER.md) · 🌐 [Existing Live Store](https://www.anythingatsupun.lk/)
 
