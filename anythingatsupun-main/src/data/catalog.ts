@@ -1,8 +1,8 @@
-import {fallbackCategories,fallbackProducts} from './fallback/catalog';
+import {fallbackCategories} from './fallback/catalog';
 import type {Category,CategoryNode} from '../types/commerce';
 export type {Category,CategoryNode,Product} from '../types/commerce';
 export const categoryRecords=fallbackCategories;
-export const products=fallbackProducts;
+
 export function buildCategoryTree(records:Category[]):CategoryNode[]{
  const visible=records.filter(item=>item.visible).sort((a,b)=>a.order-b.order);
  const nodes=new Map(visible.map(item=>[item.id,{...item,children:[]} as CategoryNode]));
