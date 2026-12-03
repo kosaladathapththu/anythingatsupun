@@ -1,0 +1,17 @@
+import {readFileSync} from 'node:fs';
+import {stripTypeScriptTypes} from 'node:module';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+const source=stripTypeScriptTypes(readFileSync(new URL('../src/services/productService.ts',import.meta.url),'utf8').replace(/^import .*\n/gm,'').replaceAll('import.meta.env.PROD','true')).replaceAll('export ','');
+const calls=[],responses=[];
+const context={URL,URLSearchParams,AbortSignal,Error,wooCategorySlug:s=>({camy:'camy_products',watches:'wrist-watches'}[s]||s),storeApiUrl:p=>new URL(p,'https://staging.test/api/'),resolveStoreImage:s=>s||'/assets/products.svg',document:{createElement:()=>({set innerHTML(s){this.textContent=s.replace(/<[^>]*>/g,'')}})},fetch:async(url)=>{calls.push(String(url));const next=responses.shift();if(next instanceof Error)throw next;return {ok:true,status:200,headers:{get:()=>null},json:async()=>next};}};
+vm.runInNewContext(source+';this.api={mapWooProduct,getPublishedProducts,getProductById}',context);
+const p={id:11,name:'Test',prices:{price:'8890000',regular_price:'9900000',currency_minor_unit:2,currency_code:'LKR'},images:[],categories:[],is_in_stock:true,average_rating:'4',has_options:false,description:'<p>Details</p>',permalink:'https://staging.test/product/test',variations:[]};
+const mapped=context.api.mapWooProduct(p);assert.equal(mapped.price,88900);assert.equal(mapped.originalPrice,99000);assert.equal(mapped.currencyCode,'LKR');assert.equal(mapped.image,'/assets/products.svg');assert.equal(mapped.description,'Details');assert.equal(mapped.permalink,p.permalink);
+for(const bad of [null,{...p,prices:{...p.prices,currency_minor_unit:-1}},{...p,prices:{...p.prices,price:'invalid'}},{...p,prices:{...p.prices,currency_code:'USD'}}])assert.throws(()=>context.api.mapWooProduct(bad));
+responses.push([{id:83,slug:'wrist-watches'}],[p]);const found=await context.api.getPublishedProducts({categorySlug:'watches'});assert.equal(found.length,1);assert.match(calls.at(-1),/category=83/);
+responses.push([]);assert.equal((await context.api.getPublishedProducts({categorySlug:'missing'})).length,0);
+responses.push([p]);await context.api.getPublishedProducts({search:'Test & value'});assert.equal(new URL(calls.at(-1)).searchParams.get('search'),'Test & value');
+responses.push(new Error('Network failure'));await assert.rejects(context.api.getPublishedProducts(),/Network/);
+responses.push({invalid:true});await assert.rejects(context.api.getPublishedProducts(),/Invalid store response/);
+console.log('PASS: LKR minor units, invalid responses, missing images, category aliases/IDs, empty categories, search and network failures.');

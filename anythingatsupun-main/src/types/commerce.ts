@@ -1,6 +1,6 @@
 export type ProductId = number;
 export type CategoryId = number;
-export interface Product { id:ProductId; name:string; sku?:string; images?:string[]; categories?:Array<{id:number;name:string;slug:string}>; category:string; subcategory?:string; brand:string; price:number; originalPrice?:number; image:string; stock:boolean; rating:number; options?:boolean; description:string }
+export interface Product { id:ProductId; permalink?:string; currencyCode?:string; currencyMinorUnit?:number; variations?:Array<{id:number;attributes:Array<{name:string;value:string}>}>; name:string; sku?:string; images?:string[]; categories?:Array<{id:number;name:string;slug:string}>; category:string; subcategory?:string; brand:string; price:number; originalPrice?:number; image:string; stock:boolean; rating:number; options?:boolean; description:string }
 export interface Category { id:CategoryId; name:string; slug:string; parentId:CategoryId|null; image:string; productCount?:number; order:number; visible:boolean; showWhenEmpty?:boolean; description:string }
 export type CategoryNode=Category&{children:CategoryNode[]};
 export interface CartLine { product:Product; qty:number; key?:string; lineSubtotal?:number; lineTotal?:number }

@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { type Product } from "../data/catalog";
+import { storefrontCategories, type Product } from "../data/catalog";
 import { ProductCard } from "../components/ProductCard";
 import { CategoryNavigation } from "../components/catalog/CategoryNavigation";
 
@@ -27,7 +27,8 @@ const shopCollections = [
 ] as const;
 
 export function Catalog({ search = false }: { search?: boolean }) {
-  const {categories:categoryTree,categoriesLoading,categoriesError,reloadCategories,products:storeProducts,productsLoading:storeLoading,productsError:storeError,reloadProducts:reloadStore}=useStore();
+  const {categories:apiCategories,categoriesLoading,categoriesError,reloadCategories,products:storeProducts,productsLoading:storeLoading,productsError:storeError,reloadProducts:reloadStore}=useStore();
+  const categoryTree=useMemo(()=>storefrontCategories(apiCategories),[apiCategories]);
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();

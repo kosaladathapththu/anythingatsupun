@@ -1365,3 +1365,9 @@ body.cookie-consent-visible .cart-feedback{bottom:calc(var(--cookie-consent-heig
  .checkout-mobile-next{border:0;background:#d71932;color:#fff;box-shadow:0 7px 16px rgba(215,25,50,.2)}
  .checkout-notice{margin:8px 0;padding:8px 9px;font-size:9px;line-height:1.4}
 }
+
+/* Keep the desktop header and category row aligned with the wide reference layout. */
+@media(min-width:1351px){
+ .header-main.container,.desktop-nav .container{width:calc(100% - 80px);max-width:none}
+ .category-drawer{left:40px}
+}

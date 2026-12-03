@@ -5,9 +5,11 @@ export const cartApiEnabled=import.meta.env.VITE_WOOCOMMERCE_CART_ENABLED==='tru
 export function cartApiBase():URL {
  if(!cartApiEnabled)throw new Error('Store API cart integration is disabled.');
  const base=import.meta.env.VITE_WOOCOMMERCE_CART_API_BASE_URL?.trim().replace(/\/+$/,'')||'';
+ // Only the existing same-origin Vite route is allowed as a development proxy.
+ if(import.meta.env.DEV&&base==='/store-api')return new URL(base+'/',window.location.origin);
  let url:URL;
  try {url=new URL(base+'/');} catch {throw new Error('Configure a trusted HTTPS cart API before enabling cart integration.');}
- // Never allow the HTTP staging proxy or redirects to carry a cart session token.
+ // Production and direct connections still require HTTPS; redirects remain rejected.
  if(!/^https:\/\//i.test(base)||url.protocol!=='https:'||url.username||url.password||url.search||url.hash)throw new Error('Cart integration requires a trusted absolute HTTPS API URL.');
  return url;
 }
