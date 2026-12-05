@@ -1,3 +1,5 @@
+import {useQuery} from '@tanstack/react-query';
+import {productPageOptions} from '../../services/productService';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {ChevronLeft,ChevronRight} from 'lucide-react';
 import {Link} from 'react-router-dom';
@@ -13,7 +15,8 @@ export function RecentlyViewed(){
  const rail=useRef<HTMLDivElement>(null);
  const [scrollState,setScrollState]=useState({start:true,end:true,overflow:false});
  useEffect(()=>{const update=()=>setIds(getRecentlyViewedIds());update();window.addEventListener(recentlyViewedUpdateEvent,update);window.addEventListener('storage',update);return()=>{window.removeEventListener(recentlyViewedUpdateEvent,update);window.removeEventListener('storage',update)}},[]);
- const viewed=useMemo(()=>ids.map(id=>productsById.get(id)).filter((product):product is (typeof products)[number]=>Boolean(product)),[ids,productsById]);
+ const recent=useQuery({...productPageOptions({include:ids,perPage:Math.max(1,ids.length)}),enabled:ids.length>0});
+ const viewed=useMemo(()=>ids.map(id=>recent.data?.items.find(product=>product.id===id)||productsById.get(id)).filter((product):product is (typeof products)[number]=>Boolean(product)),[ids,productsById,recent.data]);
  useEffect(()=>{const element=rail.current;if(!element)return;const update=()=>setScrollState({start:element.scrollLeft<=2,end:element.scrollLeft+element.clientWidth>=element.scrollWidth-2,overflow:element.scrollWidth>element.clientWidth+2});update();element.addEventListener('scroll',update,{passive:true});const resize=new ResizeObserver(update);resize.observe(element);return()=>{element.removeEventListener('scroll',update);resize.disconnect()}},[viewed.length]);
  if(!viewed.length)return null;
  const move=(direction:number)=>rail.current?.scrollBy({left:direction*rail.current.clientWidth*.9,behavior:'smooth'});

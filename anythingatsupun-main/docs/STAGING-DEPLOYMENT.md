@@ -31,11 +31,11 @@ Original menu URLs camy and watches resolve to WooCommerce camy_products and wri
 
 On 2026-12-02, public HTTPS product/category requests returned 200; the backend reported 591 products. Detail and search requests also returned 200. Example API price 8890000 with minor unit 2 equals Rs. 88,900.00. API and cart regression tests pass. Dependency installation initially failed with Windows EPERM because the project Vite process held the Rolldown native module open; stopping that process allowed npm ci to pass without dependency upgrades.
 
-Cross-origin GET responses sent with Origin: https://react-stage.supuncompanies.com currently omit Access-Control-Allow-Origin. This blocks the deployed browser from reading products/categories until the backend is corrected. Local Vite proxy requests avoid that browser CORS requirement. Browser-host access was unavailable during this task: homepage, mobile/responsive appearance and interactive end-to-end checks still need manual verification. No CSS or page layout was changed in this task.
+Update from the performance repair: staging GET checks now return Access-Control-Allow-Origin: https://react-stage.supuncompanies.com and expose X-WP-Total/X-WP-TotalPages for products, brands and collection-data. The earlier CORS blocker was resolved on the backend outside this task. Local Vite proxy requests avoid that browser CORS requirement. The later repair includes mounted React DOM tests for catalog pagination, filters, search, image fallback, homepage and descriptions. Real-browser visual/mobile checks still need manual verification: the browser connector was unavailable and Windows Computer Use ended because it could not reliably identify the current browser URL. No CSS or page layout was changed in this task.
 
 ## Required staging backend CORS change (backend operator)
 
-Apply only to ats-stage.supuncompanies.com public /wp-json/wc/store/v1/products and /products/categories routes, including product detail URLs, query variants, and error responses:
+Apply only to ats-stage.supuncompanies.com public /wp-json/wc/store/v1/products, /products/categories, /products/brands and /products/collection-data routes, including product detail URLs, query variants, and error responses:
 
 1. Allow the exact request Origin https://react-stage.supuncompanies.com. Return Access-Control-Allow-Origin: https://react-stage.supuncompanies.com on actual GET responses as well as OPTIONS. Add Vary: Origin without removing existing Vary values. Do not send duplicate allow-origin headers.
 2. Allow GET, HEAD, OPTIONS. If a preflight occurs, allow the requested Accept and Content-Type headers. No credentialed requests are needed for public catalog reads.
@@ -69,3 +69,7 @@ For production-mode checks run npm.cmd run preview and open its printed URL. Thi
 6. Open https://react-stage.supuncompanies.com. Test a direct /shop URL, a category URL and a real /product/ID URL; reload each to verify the included Apache SPA rewrite. A 404 on refresh means .htaccess/rewrite support needs hosting support. Do not replace any WordPress .htaccess file.
 7. Inspect Network: catalog requests must target https://ats-stage.supuncompanies.com/wp-json/wc/store/v1, with successful CORS and HTTPS images. Verify desktop/mobile UI and error states. Confirm no cart mutations, checkout POSTs or payment sessions are sent.
 8. Keep the previous React staging build as rollback; replace only that subdomain's static files if rollback is needed. Do not overwrite WordPress files or touch production settings.
+
+## Performance and formatting repair
+
+See STAGING-PERFORMANCE-REPORT.md and catalog-measurements.json for the latest changes, measurements, test coverage and redeployment steps.

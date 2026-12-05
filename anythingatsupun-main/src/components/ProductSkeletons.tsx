@@ -1,0 +1,1 @@
+export function ProductSkeletons({count=4}:{count?:number}){return <div className="product-grid catalog-product-grid product-skeletons" role="status" aria-label="Loading products"><span className="sr-only">Loading products...</span>{Array.from({length:count},(_,i)=><div className="product-card product-skeleton" aria-hidden="true" key={i}><div/><span/><span/></div>)}</div>}

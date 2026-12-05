@@ -1,10 +1,11 @@
+import {ProductImage} from './ProductImage';
 import {useEffect,useRef,useState} from 'react';
 import {Check,Heart,LoaderCircle,ShoppingCart} from 'lucide-react';
 import {Link} from 'react-router-dom';
 import {money,Product} from '../data/catalog';
 import {useStore} from '../context/StoreContext';
 
-export function ProductCard({product}:{product:Product}){
+export function ProductCard({product,priority=false}:{product:Product;priority?:boolean}){
  const store=useStore();
  const [addState,setAddState]=useState<'idle'|'loading'|'added'>('idle');
  const addLocked=useRef(false);
@@ -19,7 +20,7 @@ export function ProductCard({product}:{product:Product}){
    {sale>0&&<span className="sale">-{sale}%</span>}
    {!product.stock&&<span className="sold">Out of stock</span>}
    <button type="button" className={`wish ${wished?'active':''}`} onClick={()=>store.toggleWish(product.id)} aria-label={`${wished?'Remove':'Add'} ${product.name} ${wished?'from':'to'} wishlist`} aria-pressed={wished}><Heart size={19} fill={wished?'currentColor':'none'}/></button>
-   <Link to={`/product/${product.id}`}><img src={product.image} alt={product.name} loading="lazy" width="320" height="320"/></Link>
+   <Link to={`/product/${product.id}`}><ProductImage key={product.id} product={product} priority={priority}/></Link>
   </div>
   <div className="product-info">
    <Link className="product-name" to={`/product/${product.id}`}>{product.name}</Link>

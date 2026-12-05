@@ -1,0 +1,72 @@
+{
+  "measuredAt": "2026-12-04T18:35:20.877Z",
+  "note": "Sequential single-run developer-machine network measurements; not browser LCP or controlled cold-cache benchmarks.",
+  "before": {
+    "ms": 9085,
+    "bytes": 4030189,
+    "products": 591,
+    "requests": 6
+  },
+  "after": {
+    "electronics": {
+      "ms": 1212,
+      "bytes": 215504,
+      "requests": 2,
+      "products": 9,
+      "total": 240
+    },
+    "cachedElectronics": {
+      "ms": 1,
+      "requests": 0
+    },
+    "homepage": {
+      "ms": 1383,
+      "bytes": 427356,
+      "requests": 4,
+      "products": [
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "products?per_page=1": {
+      "status": 200,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "expose": "X-WP-Total, X-WP-TotalPages"
+    },
+    "products/brands?per_page=1": {
+      "status": 200,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "expose": "X-WP-Total, X-WP-TotalPages"
+    },
+    "products/collection-data?calculate_price_range=true&calculate_taxonomy_counts[]=product_brand": {
+      "status": 200,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "expose": "X-WP-Total, X-WP-TotalPages"
+    }
+  },
+  "images": [
+    {
+      "productId": 9642,
+      "kind": "original",
+      "status": 200,
+      "ms": 2334,
+      "bytes": 346841,
+      "url": "https://ats-stage.supuncompanies.com/wp-content/uploads/2026/12/1.png"
+    },
+    {
+      "productId": 9642,
+      "kind": "thumbnail",
+      "status": 200,
+      "ms": 2128,
+      "bytes": 120217,
+      "url": "https://ats-stage.supuncompanies.com/wp-content/uploads/2026/12/1-600x600.png"
+    }
+  ],
+  "description2969": {
+    "paragraphs": 12,
+    "strong": 2,
+    "hasLists": false
+  }
+}

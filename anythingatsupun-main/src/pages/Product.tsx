@@ -1,4 +1,8 @@
-import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import {useQuery} from '@tanstack/react-query';
+const ProductRichText=lazy(()=>import('../components/ProductRichText').then(module=>({default:module.ProductRichText})));
+import {ProductSkeletons} from '../components/ProductSkeletons';
+import {productImagePlaceholder} from '../config/api';
+import { lazy, Suspense, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronLeft,
@@ -20,7 +24,7 @@ import { money } from "../data/catalog";
 import { useStore } from "../context/StoreContext";
 
 import {trackRecentlyViewed} from "../services/recentlyViewed";
-import {getProductById} from "../services/productService";
+import {productDetailOptions,productPageOptions} from "../services/productService";
 import type {Product} from "../types/commerce";
 
 type ProductTab = "details" | "reviews" | "shipping";
@@ -34,20 +38,16 @@ const emptyReview: ReviewForm = { rating: 0, name: "", email: "", message: "" };
 
 export function ProductPage() {
   const { id } = useParams();
-  const [state,setState]=useState<{id:string|undefined;product:Product|null;error:string|null;loading:boolean}>({id,product:null,error:null,loading:true});
-  const [revision,setRevision]=useState(0);
-  useEffect(()=>{
-   let active=true;setState({id,product:null,error:null,loading:true});
-   getProductById(Number(id)).then(product=>{if(active)setState({id,product,error:null,loading:false})}).catch(error=>{if(active)setState({id,product:null,error:error instanceof Error?error.message:'Unable to load product.',loading:false})});
-   return()=>{active=false};
-  },[id,revision]);
-  if(state.loading||state.id!==id)return <div className="container page" role="status">Loading product...</div>;
-  if(state.error)return <div className="container page" role="alert"><p>{state.error}</p><button onClick={()=>setRevision(value=>value+1)}>Try again</button></div>;
+  const result=useQuery(productDetailOptions(Number(id)));
+  const state={product:result.data,error:result.error?.message};
+  if(result.isPending)return <div className="container page"><ProductSkeletons count={1}/></div>;
+  if(state.error)return <div className="container page" role="alert"><p>{state.error}</p><button onClick={()=>void result.refetch()}>Try again</button></div>;
   if(!state.product)return <div className="container page"><h1>Product not found</h1><Link to="/shop">Browse products</Link></div>;
   return <ProductDetails key={id} p={state.product}/>;
 }
 function ProductDetails({p}:{p:Product}) {
-  const {products}=useStore();
+  const relatedQuery=useQuery(productPageOptions({categorySlug:p.category,perPage:9}));
+  const products=relatedQuery.data?.items||[];
   const store = useStore();
   const [qty, setQty] = useState(1);
   const [addState, setAddState] = useState<"idle" | "loading" | "added">("idle");
@@ -220,7 +220,7 @@ function ProductDetails({p}:{p:Product}) {
                 aria-label={`View product image ${index + 1}`}
                 aria-pressed={selectedImage === image}
               >
-                <img src={image} alt="" width="84" height="84" loading="lazy" />
+                <img src={image} alt="" width="84" height="84" loading="lazy" onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=productImagePlaceholder}} />
               </button>
             ))}
           </div>
@@ -245,6 +245,7 @@ function ProductDetails({p}:{p:Product}) {
               width="680"
               height="620"
               fetchPriority="high"
+              onError={event=>{event.currentTarget.onerror=null;event.currentTarget.src=productImagePlaceholder}}
             />
           </div>
         </div>
@@ -277,7 +278,7 @@ function ProductDetails({p}:{p:Product}) {
             <strong>{money(p.price)}</strong>
             {discount > 0 && <span>-{discount}%</span>}
           </div>
-          <p className="pd-description">{p.description}</p>
+          <div className="pd-description">{p.shortDescriptionHtml?<Suspense fallback={<p>Loading description...</p>}><ProductRichText html={p.shortDescriptionHtml}/></Suspense>:p.description}</div>
           <div className={`pd-stock ${p.stock ? "available" : "unavailable"}`}>
             <i />
             {p.stock ? "In stock" : "Out of stock"}
@@ -406,7 +407,7 @@ function ProductDetails({p}:{p:Product}) {
           <div className="pd-tab-content pd-details" role="tabpanel">
             <div>
               <h2>Product Details</h2>
-              <p>{p.description}</p>
+              {p.descriptionHtml||p.shortDescriptionHtml?<Suspense fallback={<p>Loading description...</p>}><ProductRichText html={p.descriptionHtml||p.shortDescriptionHtml||''}/></Suspense>:<p>{p.description}</p>}
             </div>
             <dl>
               <div>

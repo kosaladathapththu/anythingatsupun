@@ -1,3 +1,6 @@
+import {useQuery,useQueries} from '@tanstack/react-query';
+import {ProductSkeletons} from '../components/ProductSkeletons';
+import {useDebouncedValue} from '../services/useDebouncedValue';
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,7 +18,7 @@ import { storefrontCategories, type Product } from "../data/catalog";
 import { ProductCard } from "../components/ProductCard";
 import { CategoryNavigation } from "../components/catalog/CategoryNavigation";
 
-import {getPublishedProducts} from "../services/productService";
+import {productPageOptions,fetchCatalogFacets} from "../services/productService";
 import {useStore} from "../context/StoreContext";
 
 type SortOption = "default" | "low" | "high" | "rating" | "newest";
@@ -27,142 +30,42 @@ const shopCollections = [
 ] as const;
 
 export function Catalog({ search = false }: { search?: boolean }) {
-  const {categories:apiCategories,categoriesLoading,categoriesError,reloadCategories,products:storeProducts,productsLoading:storeLoading,productsError:storeError,reloadProducts:reloadStore}=useStore();
+  const {categories:apiCategories,categoriesLoading,categoriesError,reloadCategories}=useStore();
   const categoryTree=useMemo(()=>storefrontCategories(apiCategories),[apiCategories]);
-  const { slug } = useParams();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const query = search ? (searchParams.get("q") || "").trim() : "";
-  const collectionSlug = !search && !slug ? searchParams.get("collection") || "" : "";
-  const shopCollection = shopCollections.find((item) => item.id === collectionSlug);
-  const [scoped,setScoped]=useState<{key:string;items:Product[];loading:boolean;error:string|null}>({key:'',items:[],loading:true,error:null});
-  const [requestRevision,setRequestRevision]=useState(0);
-  const subcategoryFilter=searchParams.get('subcategory')||'';
-  const scopeKey=JSON.stringify([slug||'',subcategoryFilter,query]);
-  const hasServerScope=Boolean(slug||subcategoryFilter||query);
-  useEffect(()=>{
-   if(!hasServerScope)return;
-   const controller=new AbortController();
-   let active=true;setScoped({key:scopeKey,items:[],loading:true,error:null});
-   getPublishedProducts({categorySlug:slug,subcategorySlug:subcategoryFilter,search:query,signal:controller.signal}).then(items=>{if(active)setScoped({key:scopeKey,items,loading:false,error:null})}).catch(error=>{if(active)setScoped({key:scopeKey,items:[],loading:false,error:error instanceof Error?error.message:'Unable to load products.'})});
-   return()=>{active=false;controller.abort()};
-  },[scopeKey,requestRevision]);
-  const products=hasServerScope?(scoped.key===scopeKey?scoped.items:[]):storeProducts;
-  const productsLoading=hasServerScope?(scoped.key!==scopeKey||scoped.loading):storeLoading;
-  const productsError=hasServerScope?(scoped.key===scopeKey?scoped.error:null):storeError;
-  const reloadProducts=()=>hasServerScope?setRequestRevision(value=>value+1):reloadStore();
-  const category = categoryTree.find((item) => item.slug === slug);
-  const subcategorySlug = searchParams.get("subcategory") || "";
-  const subcategory = category?.children?.find(
-    (item) => item.slug === subcategorySlug,
-  );
-  useEffect(() => {
-    if (!categoriesLoading && !categoriesError && categoryTree.length && slug && !category) {
-      navigate("/shop", { replace: true });
-    }
-  }, [categoriesLoading,categoriesError,categoryTree.length, slug, category, navigate]);
-  useEffect(() => {
-    if (!category || !subcategorySlug || subcategory) return;
-    const next = new URLSearchParams(searchParams);
-    next.delete("subcategory");
-    setSearchParams(next, { replace: true });
-  }, [category, subcategorySlug, subcategory, searchParams, setSearchParams]);
-  useEffect(() => {
-    if (!collectionSlug || shopCollection) return;
-    const next = new URLSearchParams(searchParams);
-    next.delete("collection");
-    setSearchParams(next, { replace: true });
-  }, [collectionSlug, shopCollection, searchParams, setSearchParams]);
-  const [brands, setBrands] = useState<string[]>([]);
-  const [sale, setSale] = useState(false);
-  const [stock, setStock] = useState(false);
-  const [sort, setSort] = useState<SortOption>("default");
-  const [view, setView] = useState<ViewOption>("grid");
-  const [filtersOpen, setFiltersOpen] = useState(false);
-  const [page, setPage] = useState(1);
-  const scopeProducts = useMemo(
-    () =>
-      products.filter(
-        (product) =>
-          (!shopCollection || shopCollection.matches(product)),
-      ),
-    [products, slug, query, subcategory, shopCollection],
-  );
-  const availableBrands = useMemo(
-    () => [...new Set(scopeProducts.map((product) => product.brand))].sort(),
-    [scopeProducts],
-  );
-  const scopeMax = Math.max(
-    0,
-    ...scopeProducts.map((product) => product.price),
-  );
-  const [priceMax, setPriceMax] = useState(320000);
-
-  useEffect(() => {
-    setBrands([]);
-    setSale(false);
-    setStock(false);
-    setSort("default");
-    setPage(1);
-    setPriceMax(scopeMax);
-  }, [slug, query, subcategorySlug, collectionSlug, scopeMax]);
-  const filtered = useMemo(() => {
-    const result = scopeProducts.filter(
-      (product) =>
-        (!brands.length || brands.includes(product.brand)) &&
-        (!sale || Boolean(product.originalPrice)) &&
-        (!stock || product.stock) &&
-        product.price <= priceMax,
-    );
-    if (sort === "low") result.sort((a, b) => a.price - b.price);
-    if (sort === "high") result.sort((a, b) => b.price - a.price);
-    if (sort === "rating")
-      result.sort((a, b) => b.rating - a.rating || b.id - a.id);
-    if (sort === "newest") result.sort((a, b) => b.id - a.id);
-    return result;
-  }, [scopeProducts, brands, sale, stock, priceMax, sort]);
-  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(page, pageCount);
-  const visible = filtered.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize,
-  );
-  const first = filtered.length ? (currentPage - 1) * pageSize + 1 : 0;
-  const last = Math.min(currentPage * pageSize, filtered.length);
-  const title = search
-    ? `Search results for “${query}”`
-    : category?.name || "Shop All Products";
-  const description = search
-    ? `Products matching “${query}” from the current catalogue.`
-    : category
-      ? category.description
-      : "Browse the complete Anything at Supun product catalogue.";
-  const hasFilters = brands.length > 0 || sale || stock || priceMax < scopeMax;
-  const resetFilters = () => {
-    setBrands([]);
-    setSale(false);
-    setStock(false);
-    setPriceMax(scopeMax);
-    setPage(1);
-  };
-  const toggleBrand = (brand: string) => {
-    setBrands((current) =>
-      current.includes(brand)
-        ? current.filter((item) => item !== brand)
-        : [...current, brand],
-    );
-    setPage(1);
-  };
-  const brandCounts = useMemo(
-    () =>
-      new Map(
-        availableBrands.map((brand) => [
-          brand,
-          scopeProducts.filter((product) => product.brand === brand).length,
-        ]),
-      ),
-    [availableBrands, scopeProducts],
-  );
+  const {slug}=useParams();const [searchParams,setSearchParams]=useSearchParams();const navigate=useNavigate();
+  const query=search?(searchParams.get('q')||'').trim():'';
+  const collectionSlug=!search&&!slug?searchParams.get('collection')||'':'';
+  const shopCollection=shopCollections.find(item=>item.id===collectionSlug);
+  const subcategorySlug=searchParams.get('subcategory')||'';
+  const category=categoryTree.find(item=>item.slug===slug);
+  const subcategory=category?.children.find(item=>item.slug===subcategorySlug);
+  const [brands,setBrands]=useState<string[]>([]);const [sale,setSale]=useState(false);const [stock,setStock]=useState(false);
+  const [sort,setSort]=useState<SortOption>('default');const [view,setView]=useState<ViewOption>('grid');
+  const [filtersOpen,setFiltersOpen]=useState(false);const [page,setPage]=useState(1);const [priceLimit,setPriceMax]=useState<number|null>(null);
+  useEffect(()=>{setBrands([]);setSale(false);setStock(false);setSort('default');setPriceMax(null);setPage(1)},[slug,query,subcategorySlug,collectionSlug]);
+  useEffect(()=>{if(!categoriesLoading&&!categoriesError&&slug&&!category)navigate('/shop',{replace:true})},[categoriesLoading,categoriesError,slug,category,navigate]);
+  useEffect(()=>{if(category&&subcategorySlug&&!subcategory){const next=new URLSearchParams(searchParams);next.delete('subcategory');setSearchParams(next,{replace:true})}},[category,subcategorySlug,subcategory,searchParams,setSearchParams]);
+  useEffect(()=>{if(collectionSlug&&!shopCollection){const next=new URLSearchParams(searchParams);next.delete('collection');setSearchParams(next,{replace:true})}},[collectionSlug,shopCollection,searchParams,setSearchParams]);
+  const scope={categorySlug:slug,subcategorySlug,search:query,onSale:collectionSlug==='hot-deals'||undefined,rating:collectionSlug==='top-rated'?5:undefined};
+  const stableScope=useDebouncedValue(scope,250);
+  const facets=useQuery({queryKey:['catalog-facets',stableScope],queryFn:({signal})=>fetchCatalogFacets(stableScope,signal),enabled:(!search||Boolean(query))&&JSON.stringify(scope)===JSON.stringify(stableScope)});
+  const scopeMax=facets.data?.maxPrice||0;const priceMax=priceLimit??scopeMax;
+  const availableBrands=facets.data?.brands.map(term=>term.name)||[];
+  const brandCounts=new Map(facets.data?.brands.map(term=>[term.name,term.count])||[]);
+  const request={...scope,page,perPage:pageSize,onSale:sale||scope.onSale,inStock:stock||undefined,maxPrice:priceLimit??undefined,brandIds:brands.length?facets.data?.brands.filter(term=>brands.includes(term.name)).map(term=>term.id):undefined,orderBy:sort==='low'||sort==='high'?'price' as const:sort==='rating'?'rating' as const:sort==='newest'?'date' as const:'id' as const,order:sort==='high'||sort==='rating'||sort==='newest'?'desc' as const:'asc' as const};
+  const debounced=useDebouncedValue(request,250);const waiting=JSON.stringify(request)!==JSON.stringify(debounced);
+  const result=useQuery({...productPageOptions(debounced),enabled:(!search||Boolean(query))&&!waiting});
+  const products=waiting?[]:result.data?.items||[];const visible=products;const total=waiting?0:result.data?.total||0;
+  const productsLoading=waiting||result.isPending;const productsError=result.error?.message;
+  const reloadProducts=()=>{void result.refetch();void facets.refetch()};
+  const pageCount=result.data?.totalPages||1;const currentPage=page;
+  const first=total?(page-1)*pageSize+1:0;const last=Math.min(page*pageSize,total);
+  const collectionCounts=useQueries({queries:shopCollections.map(item=>({...productPageOptions({perPage:1,onSale:item.id==='hot-deals'||undefined,rating:item.id==='top-rated'?5:undefined}),enabled:!slug&&!search}))});
+  const title=search?'Search results for \"'+query+'\"':category?.name||'Shop All Products';
+  const description=search?'Products matching \"'+query+'\" from the current catalogue.':category?.description||'Browse the complete Anything at Supun product catalogue.';
+  const hasFilters=brands.length>0||sale||stock||priceLimit!==null;
+  const resetFilters=()=>{setBrands([]);setSale(false);setStock(false);setPriceMax(null);setPage(1)};
+  const toggleBrand=(brand:string)=>{setBrands(current=>current.includes(brand)?current.filter(item=>item!==brand):[...current,brand]);setPage(1)};
 
   const sidebar = (
     <aside
@@ -295,6 +198,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
         </div>
       </section>
       <div className="container catalog-shell">
+        {facets.error&&<div role="alert"><p>Unable to load filters. {facets.error.message}</p><button onClick={()=>void facets.refetch()}>Try again</button></div>}
         {categoriesError&&<div role="alert"><p>Unable to load categories. {categoriesError}</p><button type="button" onClick={reloadCategories}>Try again</button></div>}
         <nav className="catalog-breadcrumb" aria-label="Breadcrumb">
           <Link to="/">
@@ -308,13 +212,13 @@ export function Catalog({ search = false }: { search?: boolean }) {
           <CategoryNavigation
             mode="links"
             label="Featured product collections"
-            items={shopCollections.map((item) => {
+            items={shopCollections.map((item, index) => {
               const active = item.id === collectionSlug;
               return {
                 id: item.id,
                 name: item.name,
                 image: item.image,
-                productCount: products.filter(item.matches).length,
+                productCount: collectionCounts[index].data?.total??0,
                 to: active ? "/shop" : `/shop?collection=${item.id}`,
                 active,
               };
@@ -335,7 +239,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
             <b>
               {first}–{last}
             </b>{" "}
-            of <b>{filtered.length}</b> results
+            of <b>{total}</b> results
           </p>
           <button
             className="catalog-filter-trigger"
@@ -397,12 +301,12 @@ export function Catalog({ search = false }: { search?: boolean }) {
         <div className="catalog-layout">
           {sidebar}
           <section className="catalog-results" aria-live="polite">
-            {productsLoading ? <p role="status">Loading products...</p> : productsError ? <div role="alert"><p>{productsError}</p><button type="button" onClick={reloadProducts}>Try again</button></div> : visible.length ? (
+            {productsLoading ? <ProductSkeletons count={9}/> : productsError ? <div role="alert"><p>{productsError}</p><button type="button" onClick={reloadProducts}>Try again</button></div> : visible.length ? (
               <div
                 className={`product-grid catalog-product-grid ${view === "list" ? "list-view" : ""}`}
               >
-                {visible.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {visible.map((product, index) => (
+                  <ProductCard key={product.id} product={product} priority={index<3} />
                 ))}
               </div>
             ) : (
