@@ -19,7 +19,9 @@ try{
  const next=document.querySelector('[aria-label="Next page"]');await React.act(async()=>next.click());await settle();assert.equal(calls.filter(u=>u.pathname.endsWith('/products')).at(-1).searchParams.get('page'),'2');
  const brand=document.querySelector('.catalog-filter-options input');await React.act(async()=>brand.click());await settle();assert.equal(calls.filter(u=>u.pathname.endsWith('/products')).at(-1).searchParams.get('brand'),'1137');
  await React.act(async()=>{window.history.pushState({},'','/product/2969');window.dispatchEvent(new window.PopStateEvent('popstate'))});await settle();
+ assert.ok(document.querySelector('.pd-container.product-page'));assert.ok(!document.querySelector('.product-page.container'));
  assert.ok(document.querySelector('.pd-description').textContent.includes('Short description'));assert.equal(document.querySelector('.pd-details .product-rich-text li').textContent,'Original feature');assert.ok(document.querySelector('.pd-details strong'));
+ for(const label of ['Reviews','Shipping & Returns','Product Details']){const tab=[...document.querySelectorAll('[role="tab"]')].find(button=>button.textContent===label);await React.act(async()=>tab.click());assert.equal(tab.getAttribute('aria-selected'),'true');assert.ok(document.querySelector('[role="tabpanel"]'));}
  await React.act(async()=>{window.history.pushState({},'','/search?q=iron');window.dispatchEvent(new window.PopStateEvent('popstate'))});await settle();
  for(const q of ['iron a','iron ab','iron latest']){await React.act(async()=>{window.history.pushState({},'','/search?q='+encodeURIComponent(q));window.dispatchEvent(new window.PopStateEvent('popstate'));await new Promise(r=>setTimeout(r,20))})}
  await settle();assert.equal(calls.filter(u=>u.pathname.endsWith('/products')).at(-1).searchParams.get('search'),'iron latest');assert.ok(!calls.some(u=>u.searchParams.get('search')==='iron ab'),'intermediate searches should be debounced');

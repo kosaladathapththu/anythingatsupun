@@ -203,7 +203,7 @@ function ProductDetails({p}:{p:Product}) {
   };
 
   return (
-    <div className="container page product-page">
+    <div className="pd-container product-page">
       <div className="breadcrumb">
         <Link to="/">Home</Link> /{" "}
         <Link to={`/category/${p.category}`}>{p.category}</Link> / {p.name}
