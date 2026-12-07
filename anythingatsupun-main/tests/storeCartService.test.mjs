@@ -13,7 +13,7 @@ function load(enabled=true,base='https://trusted.test/wp-json/wc/store/v1',dev=f
  source=stripTypeScriptTypes(source).replaceAll('export ','');
  const calls=[],responses=[];
  const context={window:{location:{origin:'http://localhost:5173'}},URL,AbortSignal,Error,localStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},document:{createElement:()=>({set innerHTML(value){this.textContent=value.replace(/<[^>]*>/g,'')}})},mapWooProduct:item=>({id:item.id,name:item.name,price:Number(item.prices.price)/100}),fetch:async(url,options)=>{calls.push({url:String(url),options});const next=responses.shift();if(next instanceof Error)throw next;if(!next)throw new Error('Unexpected mock request');return next;}};
- vm.runInNewContext(source+';this.api={getStoreCart,addStoreCartItem,updateStoreCartItem,removeStoreCartItem,StoreCartError}',context);
+ vm.runInNewContext(source+';this.api={getStoreCart,addStoreCartItem,updateStoreCartItem,removeStoreCartItem,StoreCartError,mapStoreCart}',context);
  return {api:context.api,calls,responses};
 }
 for(const [enabled,base] of [[false,'https://trusted.test/store'],[true,'http://staging.test/store'],[true,'/store-api'],[true,'https://user:secret@trusted.test/store']]){
@@ -52,3 +52,8 @@ for(const base of ['/other-api','//untrusted.test/store-api','/store-api?redirec
 const production=load(true,'/store-api',false);await assert.rejects(production.api.getStoreCart());assert.equal(production.calls.length,0);
 const direct=load();direct.responses.push(response());await direct.api.getStoreCart();assert.equal(direct.calls[0].options.headers['Cart-Token'],undefined);
 console.log('PASS: development proxy routing, token persistence and origin isolation; production rejects proxy URLs.');
+
+// Shipping amounts and selection come only from the authoritative cart payload.
+const shippingTest=load();const snapshot=fixture();snapshot.shipping_rates=[{package_id:0,shipping_rates:[{rate_id:'flat_rate:7',name:'Synthetic delivery',price:'45000',taxes:'0',currency_code:'LKR',currency_minor_unit:2,selected:true}]}];
+const mappedShipping=shippingTest.api.mapStoreCart(snapshot).shippingRates;assert.equal(mappedShipping[0].price,450);assert.equal(mappedShipping[0].tax,0);assert.equal(mappedShipping[0].selected,true);assert.equal(mappedShipping[0].id,'flat_rate:7');snapshot.shipping_rates[0].shipping_rates[0].price='invalid';assert.throws(()=>shippingTest.api.mapStoreCart(snapshot),/Invalid cart totals/);
+console.log('PASS: shipping rate/selection mapping, minor-unit conversion and invalid shipping rejection.');

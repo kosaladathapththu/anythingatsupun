@@ -20,6 +20,7 @@ interface WooCartItem {
 }
 interface WooCart {
  items:WooCartItem[];items_count:number;
+ shipping_rates?:Array<{package_id:number;shipping_rates:Array<{rate_id:string;name:string;price:string;taxes:string;currency_code:string;currency_minor_unit:number;selected:boolean}>}>;
  totals:{currency_code:string;currency_minor_unit:number;total_items:string;total_discount:string;total_shipping:string|null;total_tax:string;total_fees:string;total_price:string};
 }
 const plain=(message:string)=>{const element=document.createElement('div');element.innerHTML=message;return element.textContent?.trim()||'Unable to update your cart.'};
@@ -35,7 +36,14 @@ export function mapStoreCart(cart:WooCart):StoreCart {
   if(!item.key||!Number.isInteger(item.quantity)||item.quantity<1||!item.totals)throw new Error('Invalid cart item received from the store.');
   return {key:item.key,qty:item.quantity,product:mapWooProduct({...item,categories:[],is_in_stock:item.quantity_limits?.maximum!==0,average_rating:'0',has_options:false}),lineSubtotal:amount(item.totals.line_subtotal,item.totals.currency_minor_unit),lineTotal:amount(item.totals.line_total,item.totals.currency_minor_unit)};
  });
- return {items,itemCount:cart.items_count,totals:{subtotal:amount(t.total_items,minor),discount:amount(t.total_discount,minor),shipping:t.total_shipping===null?null:amount(t.total_shipping,minor),tax:amount(t.total_tax,minor),fees:amount(t.total_fees,minor),total:amount(t.total_price,minor),currencyCode:t.currency_code,currencyMinorUnit:minor}};
+ const shippingRates=(cart.shipping_rates||[]).flatMap(group=>{
+  if(!Number.isInteger(group.package_id)||!Array.isArray(group.shipping_rates))throw new Error('Invalid shipping package received from the store.');
+  return group.shipping_rates.map(rate=>{
+   if(!rate.rate_id||!rate.name||!/^[A-Z]{3}$/.test(rate.currency_code))throw new Error('Invalid shipping rate received from the store.');
+   return {packageId:group.package_id,id:rate.rate_id,name:plain(rate.name),price:amount(rate.price,rate.currency_minor_unit),tax:amount(rate.taxes,rate.currency_minor_unit),currencyCode:rate.currency_code,selected:rate.selected===true};
+  });
+ });
+ return {items,itemCount:cart.items_count,shippingRates,totals:{subtotal:amount(t.total_items,minor),discount:amount(t.total_discount,minor),shipping:t.total_shipping===null?null:amount(t.total_shipping,minor),tax:amount(t.total_tax,minor),fees:amount(t.total_fees,minor),total:amount(t.total_price,minor),currencyCode:t.currency_code,currencyMinorUnit:minor}};
 }
 export class StoreCartError extends Error {
  cart?:StoreCart;

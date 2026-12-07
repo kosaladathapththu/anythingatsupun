@@ -1,0 +1,28 @@
+﻿import assert from 'node:assert/strict';
+import {JSDOM} from 'jsdom';
+import {createRequire} from 'node:module';
+import {loadTestModules} from './testLoader.mjs';
+const dom=new JSDOM('<html><body><div id="root"></div></body></html>',{url:'http://localhost:5173/checkout',pretendToBeVisual:true});
+Object.assign(globalThis,{window:dom.window,document:dom.window.document,localStorage:dom.window.localStorage,FormData:dom.window.FormData,HTMLElement:dom.window.HTMLElement,ResizeObserver:class{observe(){}disconnect(){}},requestAnimationFrame:dom.window.requestAnimationFrame.bind(dom.window),IS_REACT_ACT_ENVIRONMENT:true});
+window.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});window.scrollTo=()=>{};window.HTMLElement.prototype.scrollIntoView=()=>{};
+localStorage.setItem('aas-cart',JSON.stringify([{productId:2969,quantity:2}]));localStorage.setItem('aas-coupon','SUPUN10');
+const calls=[];globalThis.fetch=async(input,options={})=>{const url=new URL(input);calls.push({url,method:options.method||'GET'});if(/cart|checkout|payment/.test(url.pathname))throw Error('Unexpected commerce request');const p={id:2969,name:'Synthetic test product',prices:{price:'100000',regular_price:'100000',currency_minor_unit:2,currency_code:'LKR'},images:[],categories:[],is_in_stock:true,description:'',short_description:'',average_rating:'0',has_options:false};return new Response(JSON.stringify(url.pathname.endsWith('categories')?[]:[p]),{headers:{'X-WP-Total':'1','X-WP-TotalPages':'1'}})};
+const React=await import('react');const {createRoot}=await import('react-dom/client');const {QueryClientProvider}=createRequire(import.meta.url)('@tanstack/react-query');
+const {App,client,checkoutPreparation:prep,checkoutRepository}=await loadTestModules('https://staging.test',true);const root=createRoot(document.getElementById('root'));const settle=async()=>{for(let i=0;i<4;i++)await React.act(async()=>{await new Promise(r=>setTimeout(r,100))})};
+try{
+ assert.equal(prep.CHECKOUT_SUBMISSIONS_ENABLED,false);await assert.rejects(checkoutRepository.createCheckout({}),/unavailable in staging/);
+ await React.act(async()=>root.render(React.createElement(QueryClientProvider,{client},React.createElement(App))));await settle();
+ const form=document.querySelector('form.checkout-layout');assert.ok(form,'Guests should reach checkout without an account');assert.ok(document.querySelector('.checkout-staging-banner').textContent.includes('No account is required'));
+ const payments=[...form.querySelectorAll('input[name="payment"]')];assert.equal(payments.length,4);assert.ok(payments.every(p=>p.disabled&&!p.checked));assert.ok(document.querySelector('.checkout-place-order').disabled);
+ const totals=document.querySelector('.checkout-summary-totals').textContent;assert.ok(totals.includes('2,000'));assert.ok(totals.includes('Not calculated'));assert.ok(totals.includes('Unavailable'));assert.ok(!totals.includes('SUPUN10'));assert.ok(!document.body.textContent.includes('13%'));assert.ok(!document.body.textContent.includes('8%'));
+ await React.act(async()=>form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(form.elements.firstName.getAttribute('aria-invalid'),'true');
+ const values={firstName:'Synthetic',lastName:'Fixture',email:'guest@example.test',phone:'0000000000',address:'Synthetic Test Address',district:'Western Province',city:'Test City',postalCode:'00000',notes:'Synthetic notes only',coupon:'UNVERIFIED'};
+ const fill=async(data)=>React.act(async()=>{for(const [key,value]of Object.entries(data)){const input=form.elements.namedItem(key);input.value=value;input.dispatchEvent(new window.Event('input',{bubbles:true}))}});
+ await fill(values);assert.deepEqual(prep.validateGuestDetails(values),{});assert.ok(prep.validateGuestDetails({...values,firstName:'  '}).firstName);assert.ok(prep.validateGuestDetails({...values,phone:'123'}).phone);assert.ok(prep.validateGuestDetails({...values,postalCode:'123'}).postalCode);assert.ok(prep.validateGuestDetails({...values,email:'invalid'}).email);
+ await React.act(async()=>{form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}))});assert.ok(document.querySelector('.checkout-notice').textContent.includes('client-side checks only'));
+ await React.act(async()=>document.querySelector('.different-address-toggle input').click());await React.act(async()=>form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})));assert.equal(form.elements.shippingFirstName.getAttribute('aria-invalid'),'true');
+ await fill({shippingFirstName:'Synthetic',shippingLastName:'Recipient',shippingPhone:'0000000000',shippingAddress:'Synthetic Shipping Address',shippingDistrict:'Western Province',shippingCity:'Test City',shippingPostalCode:'00000'});await React.act(async()=>form.dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true})));assert.ok(document.querySelector('.checkout-notice').textContent.includes('Server-side validation is still required'));
+ assert.equal(localStorage.getItem('aas-coupon'),'SUPUN10');assert.ok(!JSON.stringify([...Array(localStorage.length)].map((_,i)=>localStorage.getItem(localStorage.key(i)))).includes('guest@example.test'));
+ assert.ok(calls.every(call=>call.method==='GET'&&!/cart|checkout|payment/.test(call.url.pathname)));
+ console.log('PASS: guest access, required/optional address validation, duplicate preview submission, disabled payment/order controls, no invented fees/coupons/totals, no commerce requests and no stored customer information.');
+}finally{await React.act(async()=>root.unmount());client.clear();dom.window.close()}
