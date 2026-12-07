@@ -1,3 +1,4 @@
+import {OptimizedImage} from '../components/OptimizedImage';
 import {useQuery,useQueries} from '@tanstack/react-query';
 import {ProductSkeletons} from '../components/ProductSkeletons';
 import {useDebouncedValue} from '../services/useDebouncedValue';
@@ -194,7 +195,7 @@ export function Catalog({ search = false }: { search?: boolean }) {
             <h1>{title}</h1>
             <p>{description}</p>
           </div>
-          {category && <img src={category.image} alt="" aria-hidden="true" />}
+          {category && <OptimizedImage src={category.image} sizes="(max-width: 760px) 100px, 205px" alt="" aria-hidden="true" decoding="async" fetchPriority="high" />}
         </div>
       </section>
       <div className="container catalog-shell">
