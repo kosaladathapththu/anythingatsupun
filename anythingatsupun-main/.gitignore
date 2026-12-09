@@ -6,3 +6,5 @@ dist
 .vite
 *.log
 *.tsbuildinfo
+
+dist-production

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {loadTestModules} from './testLoader.mjs';
+globalThis.fetch=()=>{throw Error('No network or checkout requests allowed');};
+const {classicCheckout:api,client}=await loadTestModules();
+const line={classicCheckoutEligible:true,product:{id:11},qty:2};
+const result=api.prepareClassicCheckoutLink([line,{...line,product:{id:12},qty:3}],['SYNTHETIC'],'https://backend.example.test/wp-json/wc/store/v1');
+assert.equal(result.enabled,false);assert.equal(api.CLASSIC_CHECKOUT_HANDOFF_ENABLED,false);
+const url=new URL(result.url);assert.equal(url.origin,'https://backend.example.test');assert.equal(url.pathname,'/checkout-link/');assert.equal(url.searchParams.get('products'),'11:2,12:3');assert.equal(url.searchParams.get('coupon'),'SYNTHETIC');assert.deepEqual([...url.searchParams.keys()],['products','coupon']);
+assert.equal(new URL(api.prepareClassicCheckoutLink([line],[],'https://backend.example.test/store/wp-json/wc/store/v1').url).pathname,'/store/checkout-link/');
+for(const lines of [[],[line,line],[{...line,qty:0}],[{...line,qty:1.5}],[{...line,classicCheckoutEligible:false}],[{...line,classicCheckoutEligible:undefined}]])assert.throws(()=>api.prepareClassicCheckoutLink(lines,[],'https://backend.example.test/wp-json/wc/store/v1'));
+assert.throws(()=>api.prepareClassicCheckoutLink([line],['ONE','TWO'],'https://backend.example.test/wp-json/wc/store/v1'));
+for(const base of ['http://backend.example.test/wp-json/wc/store/v1','https://user:secret@backend.example.test/wp-json/wc/store/v1','https://backend.example.test/other'])assert.throws(()=>api.prepareClassicCheckoutLink([line],[],base));
+client.clear();console.log('PASS: disabled classic checkout-link preparation preserves IDs/quantities, uses no client prices, address, credentials or Cart-Token; rejects unsupported carts. No requests or navigation.');

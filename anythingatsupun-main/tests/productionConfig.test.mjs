@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {loadEnv} from 'vite';
+import {validateProductionBuild} from '../config/productionBuild.mjs';
+const env={VITE_WORDPRESS_API_BASE_URL:'https://backend.example.com/wp-json',VITE_WOOCOMMERCE_STORE_API_PRODUCTION_BASE_URL:'https://backend.example.com/wp-json/wc/store/v1',VITE_WOOCOMMERCE_MEDIA_PRODUCTION_BASE_URL:'https://backend.example.com',VITE_WOOCOMMERCE_CART_API_BASE_URL:'https://backend.example.com/wp-json/wc/store/v1',VITE_WOOCOMMERCE_CART_ENABLED:'false'};
+assert.doesNotThrow(()=>validateProductionBuild(env));
+assert.throws(()=>validateProductionBuild(loadEnv('release',process.cwd(),'')),/incomplete/);
+for(const value of ['https://ats-stage.supuncompanies.com','http://backend.example.com','/store-api','https://user:secret@backend.example.com','https://staging.anythingatsupun.lk'])assert.throws(()=>validateProductionBuild({...env,VITE_WOOCOMMERCE_MEDIA_PRODUCTION_BASE_URL:value}));
+assert.throws(()=>validateProductionBuild({...env,VITE_WOOCOMMERCE_CART_ENABLED:'true'}),/activation/);
+assert.throws(()=>validateProductionBuild({...env,VITE_WOOCOMMERCE_SHIPPING_PREPARATION_ENABLED:'true'}),/district mapping/);
+assert.throws(()=>validateProductionBuild({...env,VITE_WOOCOMMERCE_CART_API_BASE_URL:'https://other.example.com/wp-json/wc/store/v1'}),/same/);
+assert.match(readFileSync('public/.htaccess','utf8'),/RewriteRule.*index\.html/);
+console.log('PASS: production build rejects missing, staging, insecure and mismatched URLs; checkout activation remains gated; SPA fallback present. No network.');

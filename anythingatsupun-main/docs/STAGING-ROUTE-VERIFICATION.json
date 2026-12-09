@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-08T05:38:29.729Z",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "html": true,
+      "spaShell": true,
+      "hash": "9e0c6a7b7fe9e1dfe4d61c7ecc03a24b9660f6d52be0be65f3cc08cfaa46150d"
+    },
+    {
+      "route": "/shop",
+      "status": 200,
+      "html": true,
+      "spaShell": true,
+      "hash": "9e0c6a7b7fe9e1dfe4d61c7ecc03a24b9660f6d52be0be65f3cc08cfaa46150d"
+    },
+    {
+      "route": "/product/2969",
+      "status": 200,
+      "html": true,
+      "spaShell": true,
+      "hash": "9e0c6a7b7fe9e1dfe4d61c7ecc03a24b9660f6d52be0be65f3cc08cfaa46150d"
+    }
+  ],
+  "limitations": [
+    "Static HTTP checks only; no JavaScript execution or mobile browser inspection. No checkout route requested."
+  ]
+}

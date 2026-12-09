@@ -29,8 +29,8 @@ cart=await test.api.removeStoreCartItem('item-key');assert.equal(cart.items.leng
 for(const call of test.calls){assert.equal(call.options.redirect,'error');assert.equal(call.options.credentials,'omit');assert.equal(call.options.cache,'no-store');assert.ok(!/checkout|customer|payment/.test(call.url));}
 await assert.rejects(test.api.updateStoreCartItem('item-key',0));
 test.responses.push(response({message:'<b>Out of stock</b>',data:{cart:fixture()}},409,null));await assert.rejects(test.api.addStoreCartItem(11,4),error=>error.message==='Out of stock'&&error.cart.items.length===1);
-test.responses.push(response({},401,null));await assert.rejects(test.api.getStoreCart(),/session/);assert.equal(storage.size,0);
-const missing=load();missing.responses.push(response(fixture(),200,null));await assert.rejects(missing.api.getStoreCart(),/header/);
+test.responses.push(response({},401,null),response(fixture(),200,'fresh-token'));const beforeExpiry=test.calls.length;await test.api.getStoreCart();assert.equal(test.calls.length,beforeExpiry+2);assert.equal(test.calls.at(-1).options.headers['Cart-Token'],undefined);assert.equal([...storage.values()][0],'fresh-token');
+storage.clear();const missing=load();missing.responses.push(response(fixture(),200,null));await assert.rejects(missing.api.getStoreCart(),/header/);
 const network=load();network.responses.push(new Error('Mock connection failed'));await assert.rejects(network.api.getStoreCart(),/connection/);
 // A failed mutation is not automatically replayed.
 const failed=load();failed.responses.push(response(),new Error('Mock timeout'));await assert.rejects(failed.api.addStoreCartItem(11,1),/timeout/);assert.equal(failed.calls.length,2);
@@ -57,3 +57,20 @@ console.log('PASS: development proxy routing, token persistence and origin isola
 const shippingTest=load();const snapshot=fixture();snapshot.shipping_rates=[{package_id:0,shipping_rates:[{rate_id:'flat_rate:7',name:'Synthetic delivery',price:'45000',taxes:'0',currency_code:'LKR',currency_minor_unit:2,selected:true}]}];
 const mappedShipping=shippingTest.api.mapStoreCart(snapshot).shippingRates;assert.equal(mappedShipping[0].price,450);assert.equal(mappedShipping[0].tax,0);assert.equal(mappedShipping[0].selected,true);assert.equal(mappedShipping[0].id,'flat_rate:7');snapshot.shipping_rates[0].shipping_rates[0].price='invalid';assert.throws(()=>shippingTest.api.mapStoreCart(snapshot),/Invalid cart totals/);
 console.log('PASS: shipping rate/selection mapping, minor-unit conversion and invalid shipping rejection.');
+
+// Concurrent identical calls share one operation rather than double-adding.
+storage.clear();const duplicate=load();duplicate.responses.push(response(),response());const addA=duplicate.api.addStoreCartItem(11,1),addB=duplicate.api.addStoreCartItem(11,1);assert.equal(addA,addB);await Promise.all([addA,addB]);assert.equal(duplicate.calls.filter(call=>call.options.method==='POST').length,1);
+const readDuplicate=load();readDuplicate.responses.push(response());const readA=readDuplicate.api.getStoreCart(),readB=readDuplicate.api.getStoreCart();assert.equal(readA,readB);await Promise.all([readA,readB]);assert.equal(readDuplicate.calls.length,1);
+console.log('PASS: concurrent cart GET and identical mutation deduplication.');
+
+// Classic link preparation must not silently discard variation/add-on metadata.
+const eligible=fixture();eligible.items[0].type='simple';assert.equal(shippingTest.api.mapStoreCart(eligible).items[0].classicCheckoutEligible,true);
+for(const extra of [{type:undefined},{variation:[{attribute:'size',value:'large'}]},{item_data:[{key:'engraving',value:'fixture'}]},{extensions:{synthetic:{required:true}}}]){
+ const unsupported=fixture();Object.assign(unsupported.items[0],{type:'simple'},extra);assert.equal(shippingTest.api.mapStoreCart(unsupported).items[0].classicCheckoutEligible,false);
+}
+console.log('PASS: classic checkout eligibility rejects missing product type, variations, add-ons and extension data.');
+
+// Never retry mutations or bypass an authorization denial; only expired-token GET recovery is automatic.
+storage.clear();const expiryPost=load();expiryPost.responses.push(response(),response({},401,null));await assert.rejects(expiryPost.api.addStoreCartItem(11,1),/expired/);assert.equal(expiryPost.calls.filter(c=>c.options.method==='POST').length,1);assert.equal(expiryPost.calls.length,2);
+const denied=load();denied.responses.push(response({},403,null));await assert.rejects(denied.api.getStoreCart(),/denied/);assert.equal(denied.calls.length,1);
+console.log('PASS: expired-token GET restoration, no mutation replay, and no automatic 403/security bypass.');

@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-08T05:38:07.998Z",
+  "backend": "https://ats-stage.supuncompanies.com",
+  "result": "PASS",
+  "tests": [
+    {
+      "name": "Fresh isolated empty session",
+      "result": "PASS"
+    },
+    {
+      "name": "Real invalid coupon rejected by WooCommerce",
+      "result": "PASS"
+    }
+  ],
+  "requests": [
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "route": "cart/add-item",
+      "method": "POST",
+      "status": 201
+    },
+    {
+      "route": "cart/apply-coupon",
+      "method": "POST",
+      "status": 400
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200
+    },
+    {
+      "route": "cart/remove-item",
+      "method": "POST",
+      "status": 200
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200
+    }
+  ],
+  "cleanup": "PASS: isolated cart confirmed empty",
+  "limitations": [
+    "Node HTTP verifies CORS headers but does not enforce browser CORS.",
+    "Successful coupon acceptance requires a backend-provided test coupon.",
+    "No checkout, order creation, payment or real customer data."
+  ],
+  "validation": {
+    "code": "woocommerce_rest_cart_coupon_error"
+  }
+}

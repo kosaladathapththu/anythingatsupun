@@ -278,7 +278,6 @@ function ProductDetails({p}:{p:Product}) {
             <strong>{money(p.price)}</strong>
             {discount > 0 && <span>-{discount}%</span>}
           </div>
-          <div className="pd-description">{p.shortDescriptionHtml?<Suspense fallback={<p>Loading description...</p>}><ProductRichText html={p.shortDescriptionHtml}/></Suspense>:p.description}</div>
           <div className={`pd-stock ${p.stock ? "available" : "unavailable"}`}>
             <i />
             {p.stock ? "In stock" : "Out of stock"}
