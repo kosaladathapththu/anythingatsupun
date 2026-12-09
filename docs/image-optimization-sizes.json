@@ -1,0 +1,635 @@
+[
+  {
+    "source": "/assets/category-air-conditioner.png",
+    "originalBytes": 1477916,
+    "width": 1983,
+    "height": 793,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-air-conditioner-f68f69bfcf1c-128.webp",
+        "width": 128,
+        "height": 51,
+        "bytes": 2850,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-air-conditioner-f68f69bfcf1c-320.webp",
+        "width": 320,
+        "height": 128,
+        "bytes": 9252,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-air-conditioner-f68f69bfcf1c-640.webp",
+        "width": 640,
+        "height": 256,
+        "bytes": 23258,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-air-conditioner-f68f69bfcf1c-960.webp",
+        "width": 960,
+        "height": 384,
+        "bytes": 42538,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-camy-cookware.png",
+    "originalBytes": 1090116,
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-camy-cookware-803dc015bded-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5968,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-camy-cookware-803dc015bded-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 18284,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-camy-cookware-803dc015bded-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 47780,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-camy-cookware-803dc015bded-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 97858,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-household-transparent.png",
+    "originalBytes": 1435286,
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-household-transparent-67bf9eca8195-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7624,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-household-transparent-67bf9eca8195-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 29174,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-household-transparent-67bf9eca8195-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 85382,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-household-transparent-67bf9eca8195-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 163160,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-kitchenware-transparent.png",
+    "originalBytes": 941850,
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-kitchenware-transparent-d7a6bb494bca-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 5576,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-kitchenware-transparent-d7a6bb494bca-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 18446,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-kitchenware-transparent-d7a6bb494bca-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 48662,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-kitchenware-transparent-d7a6bb494bca-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 92028,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-outdoors.png",
+    "originalBytes": 1645885,
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-outdoors-4de1073bc514-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7680,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-outdoors-4de1073bc514-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 28068,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-outdoors-4de1073bc514-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 87096,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-outdoors-4de1073bc514-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 183528,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-perfume-transparent.png",
+    "originalBytes": 557841,
+    "width": 1086,
+    "height": 1448,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-perfume-transparent-57d116d7c5d8-128.webp",
+        "width": 128,
+        "height": 171,
+        "bytes": 4050,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-perfume-transparent-57d116d7c5d8-320.webp",
+        "width": 320,
+        "height": 427,
+        "bytes": 12764,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-perfume-transparent-57d116d7c5d8-640.webp",
+        "width": 640,
+        "height": 853,
+        "bytes": 33792,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-perfume-transparent-57d116d7c5d8-960.webp",
+        "width": 960,
+        "height": 1280,
+        "bytes": 60920,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-personal-care-transparent.png",
+    "originalBytes": 536497,
+    "width": 1199,
+    "height": 1312,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-personal-care-transparent-20adf8b7dd0a-128.webp",
+        "width": 128,
+        "height": 140,
+        "bytes": 3442,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-personal-care-transparent-20adf8b7dd0a-320.webp",
+        "width": 320,
+        "height": 350,
+        "bytes": 11228,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-personal-care-transparent-20adf8b7dd0a-640.webp",
+        "width": 640,
+        "height": 700,
+        "bytes": 30160,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-personal-care-transparent-20adf8b7dd0a-960.webp",
+        "width": 960,
+        "height": 1050,
+        "bytes": 55540,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-tv-transparent.png",
+    "originalBytes": 1391328,
+    "width": 1774,
+    "height": 887,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-tv-transparent-e83a91cf728a-128.webp",
+        "width": 128,
+        "height": 64,
+        "bytes": 4056,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-tv-transparent-e83a91cf728a-320.webp",
+        "width": 320,
+        "height": 160,
+        "bytes": 16352,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-tv-transparent-e83a91cf728a-640.webp",
+        "width": 640,
+        "height": 320,
+        "bytes": 48752,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-tv-transparent-e83a91cf728a-960.webp",
+        "width": 960,
+        "height": 480,
+        "bytes": 89600,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/category-watch-transparent.png",
+    "originalBytes": 1892832,
+    "width": 1254,
+    "height": 1254,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/category-watch-transparent-cfa4ff73f5a2-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 8002,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-watch-transparent-cfa4ff73f5a2-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 30642,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-watch-transparent-cfa4ff73f5a2-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 84994,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/category-watch-transparent-cfa4ff73f5a2-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 165146,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/supun-it-solutions-logo.png",
+    "originalBytes": 1736690,
+    "width": 1959,
+    "height": 803,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/supun-it-solutions-logo-d011b6b39a2d-160.webp",
+        "width": 160,
+        "height": 66,
+        "bytes": 11896,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/supun-it-solutions-logo-d011b6b39a2d-320.webp",
+        "width": 320,
+        "height": 131,
+        "bytes": 33902,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/supun-it-solutions-logo-d011b6b39a2d-480.webp",
+        "width": 480,
+        "height": 197,
+        "bytes": 70272,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/hero-product-showcase.png",
+    "originalBytes": 1491262,
+    "width": 1568,
+    "height": 1003,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-480.webp",
+        "width": 480,
+        "height": 307,
+        "bytes": 37962,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-768.webp",
+        "width": 768,
+        "height": 491,
+        "bytes": 77144,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-1200.webp",
+        "width": 1200,
+        "height": 768,
+        "bytes": 156172,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-1568.webp",
+        "width": 1568,
+        "height": 1003,
+        "bytes": 227944,
+        "alpha": true
+      }
+    ],
+    "transparent": true
+  },
+  {
+    "source": "/assets/hero-product-showcase-mobile.png",
+    "originalBytes": 1491262,
+    "width": 1568,
+    "height": 1003,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-480.webp",
+        "width": 480,
+        "height": 307,
+        "bytes": 37962,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-768.webp",
+        "width": 768,
+        "height": 491,
+        "bytes": 77144,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-1200.webp",
+        "width": 1200,
+        "height": 768,
+        "bytes": 156172,
+        "alpha": true
+      },
+      {
+        "src": "/assets/optimized/hero-product-showcase-63daa1b6ac16-1568.webp",
+        "width": 1568,
+        "height": 1003,
+        "bytes": 227944,
+        "alpha": true
+      }
+    ],
+    "duplicateOf": "/assets/hero-product-showcase.png",
+    "transparent": true
+  },
+  {
+    "source": "/assets/hero2-white.png",
+    "originalBytes": 1344519,
+    "width": 1915,
+    "height": 821,
+    "alpha": false,
+    "variants": [
+      {
+        "src": "/assets/optimized/hero2-white-8c56ad27a13c-480.webp",
+        "width": 480,
+        "height": 206,
+        "bytes": 13698,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero2-white-8c56ad27a13c-768.webp",
+        "width": 768,
+        "height": 329,
+        "bytes": 27640,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero2-white-8c56ad27a13c-1200.webp",
+        "width": 1200,
+        "height": 514,
+        "bytes": 56002,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero2-white-8c56ad27a13c-1915.webp",
+        "width": 1915,
+        "height": 821,
+        "bytes": 108890,
+        "alpha": false
+      }
+    ],
+    "transparent": false
+  },
+  {
+    "source": "/assets/hero3-clean.png",
+    "originalBytes": 1458605,
+    "width": 1915,
+    "height": 821,
+    "alpha": false,
+    "variants": [
+      {
+        "src": "/assets/optimized/hero3-clean-7d84e1ed3d83-480.webp",
+        "width": 480,
+        "height": 206,
+        "bytes": 13458,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero3-clean-7d84e1ed3d83-768.webp",
+        "width": 768,
+        "height": 329,
+        "bytes": 26472,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero3-clean-7d84e1ed3d83-1200.webp",
+        "width": 1200,
+        "height": 514,
+        "bytes": 49648,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero3-clean-7d84e1ed3d83-1915.webp",
+        "width": 1915,
+        "height": 821,
+        "bytes": 95172,
+        "alpha": false
+      }
+    ],
+    "transparent": false
+  },
+  {
+    "source": "/assets/hero-koko.jpg",
+    "originalBytes": 137016,
+    "width": 1200,
+    "height": 286,
+    "alpha": false,
+    "variants": [
+      {
+        "src": "/assets/optimized/hero-koko-8c23239b1f04-480.webp",
+        "width": 480,
+        "height": 114,
+        "bytes": 12150,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero-koko-8c23239b1f04-768.webp",
+        "width": 768,
+        "height": 183,
+        "bytes": 22804,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/hero-koko-8c23239b1f04-1200.webp",
+        "width": 1200,
+        "height": 286,
+        "bytes": 37540,
+        "alpha": false
+      }
+    ],
+    "transparent": false
+  },
+  {
+    "source": "https://ats-stage.supuncompanies.com/wp-content/uploads/2025/05/BLENDERS.png",
+    "originalBytes": 1713890,
+    "width": 1080,
+    "height": 1080,
+    "alpha": true,
+    "variants": [
+      {
+        "src": "/assets/optimized/BLENDERS-9558554212b2-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7496,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/BLENDERS-9558554212b2-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 30550,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/BLENDERS-9558554212b2-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 84534,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/BLENDERS-9558554212b2-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 152616,
+        "alpha": false
+      }
+    ],
+    "transparent": false
+  },
+  {
+    "source": "https://ats-stage.supuncompanies.com/wp-content/uploads/2025/11/Add-a-heading-18.png",
+    "originalBytes": 1459963,
+    "width": 1080,
+    "height": 1080,
+    "alpha": false,
+    "variants": [
+      {
+        "src": "/assets/optimized/Add-a-heading-18-323f1e695d25-128.webp",
+        "width": 128,
+        "height": 128,
+        "bytes": 7144,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/Add-a-heading-18-323f1e695d25-320.webp",
+        "width": 320,
+        "height": 320,
+        "bytes": 29696,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/Add-a-heading-18-323f1e695d25-640.webp",
+        "width": 640,
+        "height": 640,
+        "bytes": 80532,
+        "alpha": false
+      },
+      {
+        "src": "/assets/optimized/Add-a-heading-18-323f1e695d25-960.webp",
+        "width": 960,
+        "height": 960,
+        "bytes": 148468,
+        "alpha": false
+      }
+    ],
+    "transparent": false
+  }
+]

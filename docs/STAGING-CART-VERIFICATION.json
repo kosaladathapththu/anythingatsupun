@@ -1,0 +1,220 @@
+{
+  "backend": "https://ats-stage.supuncompanies.com",
+  "frontend": "https://react-stage.supuncompanies.com",
+  "date": "2026-12-08T05:35:45.772Z",
+  "tests": [
+    {
+      "name": "Checkout submission marker stays disabled",
+      "result": "PASS"
+    },
+    {
+      "name": "Fresh empty guest cart with readable exposed token",
+      "result": "PASS"
+    },
+    {
+      "name": "All mutation CORS preflights",
+      "result": "PASS"
+    },
+    {
+      "name": "Catalog and categories",
+      "result": "PASS"
+    },
+    {
+      "name": "Real add quantity 1 and returned totals",
+      "result": "PASS"
+    },
+    {
+      "name": "Real update quantity 2 and returned totals",
+      "result": "PASS"
+    },
+    {
+      "name": "Persisted token and cart survive fresh module/React remount without duplicate import",
+      "result": "PASS"
+    },
+    {
+      "name": "Real remove and empty cart totals",
+      "result": "PASS"
+    },
+    {
+      "name": "Offline GET activates local fallback",
+      "result": "PASS"
+    },
+    {
+      "name": "Local-only add preserved without server mutation during outage",
+      "result": "PASS"
+    }
+  ],
+  "mutations": [
+    {
+      "route": "cart/add-item",
+      "status": 201,
+      "itemCount": 1,
+      "totalMinor": "14500000"
+    },
+    {
+      "route": "cart/update-item",
+      "status": 200,
+      "itemCount": 2,
+      "totalMinor": "29000000"
+    },
+    {
+      "route": "cart/remove-item",
+      "status": 200,
+      "itemCount": 0,
+      "totalMinor": "0"
+    }
+  ],
+  "cleanup": "PASS: isolated staging guest cart confirmed empty",
+  "defaultEnabled": false,
+  "limitations": [
+    "Live HTTP and actual React provider remount in isolated jsdom; not a browser-engine CORS/reload test."
+  ],
+  "productId": 2699,
+  "result": "PASS",
+  "requests": [
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "products/categories",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "products",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "cart/add-item",
+      "method": "OPTIONS",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart/update-item",
+      "method": "OPTIONS",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart/remove-item",
+      "method": "OPTIONS",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "products",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "cart/add-item",
+      "method": "POST",
+      "status": 201,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "products",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "cart/update-item",
+      "method": "POST",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "products",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "products/categories",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "products",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": false,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": false
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart/remove-item",
+      "method": "POST",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    },
+    {
+      "route": "cart",
+      "method": "GET",
+      "status": 200,
+      "tokenSent": true,
+      "allowOrigin": "https://react-stage.supuncompanies.com",
+      "tokenExposed": true
+    }
+  ]
+}

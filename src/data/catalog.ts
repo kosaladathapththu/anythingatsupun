@@ -1,3 +1,4 @@
+import {wooCategorySlug} from '../config/categorySlugs';
 import {fallbackCategories} from './fallback/catalog';
 import type {Category,CategoryNode} from '../types/commerce';
 export type {Category,CategoryNode,Product} from '../types/commerce';
@@ -13,3 +14,14 @@ export function buildCategoryTree(records:Category[]):CategoryNode[]{
 export const categories=buildCategoryTree(categoryRecords);
 export const categoryDescriptions=Object.fromEntries(categoryRecords.map(category=>[category.slug,category.description])) as Record<string,string>;
 export const money=(value:number)=>`Rs. ${value.toLocaleString('en-LK',{minimumFractionDigits:2})}`;
+
+// Preserve original navigation and artwork while staging categories are incomplete.
+// Match live category metadata by slug; product data remains API-only.
+export function storefrontCategories(remote:CategoryNode[]):CategoryNode[]{
+ const merge=(original:CategoryNode[],live:CategoryNode[]):CategoryNode[]=>original.map(category=>{
+  const match=live.find(item=>item.slug===wooCategorySlug(category.slug));
+  return {...category,productCount:match?.productCount,
+   children:match?match.children:category.children};
+ });
+ return merge(categories,remote);
+}

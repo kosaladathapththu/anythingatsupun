@@ -1,3 +1,4 @@
+import {OptimizedImage} from '../OptimizedImage';
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import type { CategoryNode } from "../../data/catalog";
@@ -43,8 +44,10 @@ function CategoryCard({
       to={to}
       aria-current={active ? "page" : undefined}
     >
-      <img
+      <OptimizedImage
         src={category.image}
+        sizes="58px"
+        decoding="async"
         alt=""
         width="58"
         height="58"
@@ -71,7 +74,7 @@ export function CategoryNavigation(props: CategoryNavigationProps) {
             key={item.id}
             aria-current={item.active ? "page" : undefined}
           >
-            <img src={item.image} alt="" width="58" height="58" loading={index === 0 ? "eager" : "lazy"}/>
+            <OptimizedImage src={item.image} sizes="58px" decoding="async" alt="" width="58" height="58" loading={index === 0 ? "eager" : "lazy"}/>
             <span className="catalog-subcategory-copy"><b>{item.name}</b><small>{item.productCount} {item.productCount === 1 ? "Product" : "Products"}</small></span>
             <ChevronRight aria-hidden="true" />
           </Link>

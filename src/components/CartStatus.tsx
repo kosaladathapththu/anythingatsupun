@@ -1,0 +1,5 @@
+import {useStore} from '../context/StoreContext';
+export function CartStatus(){
+ const store=useStore();if(!store.cartSyncConfigured&&!store.cartUnresolvedCount)return null;
+ return <>{store.cartUnresolvedCount>0&&<div role="status"><p>{store.cartUnresolvedCount} saved cart item(s) could not yet be loaded from the catalog. Their IDs and quantities remain saved; they have not been removed.</p><button type="button" disabled={store.productsLoading} onClick={store.reloadProducts}>Reload saved products</button></div>}{store.cartLoading&&<p role="status">Synchronizing guest cart...</p>}{!store.cartLoading&&store.cartSyncNotice&&<p role="status">{store.cartSyncNotice}</p>}{store.cartError&&<div role="alert"><p>{store.cartError}</p><button type="button" onClick={store.reloadCart} disabled={store.cartLoading}>Reload and reconcile cart</button></div>}{!store.cartLoading&&store.cartRecoveryAvailable&&store.cartApiEnabled&&<button type="button" onClick={store.useLocalCart}>Restore saved local backup</button>}</>;
+}

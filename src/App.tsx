@@ -4,7 +4,7 @@ import {Layout} from './components/Layout';
 import {StoreProvider} from './context/StoreContext';
 import {Home} from './pages/Home';
 import {Catalog} from './pages/Catalog';
-import {ProductPage} from './pages/Product';
+import {ProductPage} from './pages/Product'; 
 import {Cart,Wishlist} from './pages/Commerce';
 import {CheckoutPage} from './pages/CheckoutPage';
 import {Account,Policy,Register} from './pages/Static';

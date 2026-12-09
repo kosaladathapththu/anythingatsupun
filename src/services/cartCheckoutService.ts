@@ -1,9 +1,10 @@
+import {STAGING_CHECKOUT_MESSAGE} from './checkoutPreparation';
 import type {CheckoutDraft,PersistedCartLine,Product} from '../types/commerce';
 
 const cartKey='aas-cart';
 const couponKey='aas-coupon';
 export interface CheckoutRepository { createCheckout(draft:CheckoutDraft):Promise<never> }
-export const checkoutRepository:CheckoutRepository={async createCheckout(){throw new Error('Checkout API is not configured.')}};
+export const checkoutRepository:CheckoutRepository={async createCheckout(){throw new Error(STAGING_CHECKOUT_MESSAGE)}};
 
 export function readCart(products:Product[]):Array<{product:Product;qty:number}>{
  try{
